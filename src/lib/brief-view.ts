@@ -11,6 +11,8 @@ import {
 import { verifyCandidates } from '@/lib/analysis/verify';
 import type { BriefEntry, ChecklistItem } from '@/lib/analysis/types';
 
+export { formatBriefMarkdown, formatChecklistText, formatQuestionsMessage } from './brief-format';
+
 export interface HydratedSource {
   id: string;
   seq: number;
@@ -83,10 +85,7 @@ export function verifyPersistedItem(
   sourceTextById: ReadonlyMap<string, string>,
 ): { verified: boolean; reason: string } {
   if (item.status === ITEM_STATUS.MISSING) {
-    return {
-      verified: true,
-      reason: 'missing slot (no source quote)',
-    };
+    return { verified: true, reason: 'missing slot (no source quote)' };
   }
   const sourceText = item.sourceId ? sourceTextById.get(item.sourceId) : undefined;
   if (
@@ -95,10 +94,7 @@ export function verifyPersistedItem(
     item.quoteEnd === null ||
     item.quoteText === null
   ) {
-    return {
-      verified: false,
-      reason: 'missing source reference or span offsets',
-    };
+    return { verified: false, reason: 'missing source reference or span offsets' };
   }
 
   const detectorId =
@@ -120,11 +116,7 @@ export function verifyPersistedItem(
   if (firstVerified) {
     return { verified: true, reason: firstVerified.verifiedReason };
   }
-  const firstRejected = check.rejected[0];
-  return {
-    verified: false,
-    reason: firstRejected?.reason ?? 'span verification failed',
-  };
+  return { verified: false, reason: check.rejected[0]?.reason ?? 'span verification failed' };
 }
 
 export function compileHydratedBrief(items: readonly HydratedItem[]): HydratedBrief['compiled'] {
@@ -197,62 +189,5 @@ export function compileHydratedBrief(items: readonly HydratedItem[]): HydratedBr
     })),
   ];
 
-  return {
-    deliverables,
-    requirements,
-    constraints,
-    responsibilities,
-    toBeConfirmed,
-    checklist,
-  };
-}
-
-export function formatBriefMarkdown(brief: HydratedBrief): string {
-  const { deliverables, requirements, constraints, responsibilities, toBeConfirmed } =
-    brief.compiled;
-  const lines: string[] = ['# Project Brief', ''];
-
-  const renderSection = (title: string, entries: readonly BriefEntry[], emptyText: string) => {
-    lines.push(`## ${title}`);
-    if (entries.length === 0) {
-      lines.push(`- ${emptyText}`);
-    } else {
-      for (const entry of entries) {
-        const quote = entry.quoteText ? ` ("${entry.quoteText}")` : '';
-        lines.push(`- ${entry.text}${quote}`);
-      }
-    }
-    lines.push('');
-  };
-
-  renderSection('Deliverables', deliverables, 'To be confirmed');
-  renderSection('Requirements', requirements, 'To be confirmed');
-  renderSection('Constraints', constraints, 'To be confirmed');
-  renderSection('Responsibilities', responsibilities, 'To be confirmed');
-  renderSection('To be confirmed', toBeConfirmed, 'None');
-
-  return lines.join('\n').trimEnd() + '\n';
-}
-
-export function formatChecklistText(brief: HydratedBrief): string {
-  const lines = ['# Deliverables & Requirements Checklist', ''];
-  for (const row of brief.compiled.checklist) {
-    const box = row.status === 'confirmed' ? '[x]' : '[ ]';
-    const quote = row.quoteText ? ` ("${row.quoteText}")` : '';
-    lines.push(`- ${box} ${row.label}${quote}`);
-  }
-  return lines.join('\n').trimEnd() + '\n';
-}
-
-export function formatQuestionsMessage(questions: readonly HydratedQuestion[]): string {
-  const open = questions.filter((q) => !q.asked);
-  const target = open.length > 0 ? open : questions;
-  const lines = [
-    'Hi, thanks for sharing the details. Before we lock scope and timeline, could you clarify a few quick points?',
-    '',
-  ];
-  target.forEach((q, idx) => {
-    lines.push(`${idx + 1}. ${q.text}`);
-  });
-  return lines.join('\n');
+  return { deliverables, requirements, constraints, responsibilities, toBeConfirmed, checklist };
 }

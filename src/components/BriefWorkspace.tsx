@@ -1,0 +1,302 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import { ITEM_STATUS, type ItemStatus } from '@/lib/analysis/constants';
+import type { HydratedBrief } from '@/lib/brief-view';
+import { BriefTab } from './BriefTab';
+import { QuestionsTab } from './QuestionsTab';
+import { ReviewTab } from './ReviewTab';
+import { SourcePane } from './SourcePane';
+import { WorkspaceHeader } from './WorkspaceHeader';
+
+interface BriefWorkspaceProps {
+  initialBrief: HydratedBrief;
+}
+
+type RightTab = 'review' | 'brief' | 'questions';
+type MobilePane = 'source' | RightTab;
+
+export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
+  const router = useRouter();
+  const [brief, setBrief] = useState<HydratedBrief>(initialBrief);
+  const [rightTab, setRightTab] = useState<RightTab>('review');
+  const [mobilePane, setMobilePane] = useState<MobilePane>('review');
+  const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
+  const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved');
+  const [errorBanner, setErrorBanner] = useState<{
+    message: string;
+    retry: () => void;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const primarySource = brief.sources[0];
+
+  const itemNumberMap = useMemo(() => {
+    const map = new Map<string, number>();
+    let n = 1;
+    const spanItems = brief.items
+      .filter(
+        (i) =>
+          !i.dismissed &&
+          i.status !== ITEM_STATUS.MISSING &&
+          i.quoteStart !== null &&
+          i.quoteEnd !== null,
+      )
+      .sort((a, b) => (a.quoteStart ?? 0) - (b.quoteStart ?? 0));
+
+    for (const item of spanItems) {
+      map.set(item.id, n);
+      n += 1;
+    }
+    return map;
+  }, [brief.items]);
+
+  async function mutateBrief(
+    url: string,
+    method: 'PATCH' | 'POST',
+    body: unknown,
+  ): Promise<boolean> {
+    setSaveState('saving');
+    setErrorBanner(null);
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const payload = (await res.json()) as {
+        brief?: HydratedBrief;
+        error?: { message?: string };
+      };
+      if (!res.ok || !payload.brief) {
+        setSaveState('error');
+        setErrorBanner({
+          message: payload.error?.message ?? 'Could not save change.',
+          retry: () => void mutateBrief(url, method, body),
+        });
+        return false;
+      }
+
+      setBrief(payload.brief);
+      setSaveState('saved');
+      return true;
+    } catch {
+      setSaveState('error');
+      setErrorBanner({
+        message: 'Network error while saving. Retry when back online.',
+        retry: () => void mutateBrief(url, method, body),
+      });
+      return false;
+    }
+  }
+
+  async function handleUpdateItem(
+    itemId: string,
+    patch: { status?: ItemStatus; label?: string; dismissed?: boolean },
+  ) {
+    await mutateBrief(`/api/briefs/${brief.slug}/items/${itemId}`, 'PATCH', patch);
+  }
+
+  async function handleAddSelection(payload: {
+    sourceId: string;
+    quoteStart: number;
+    quoteEnd: number;
+    quoteText: string;
+    label: string;
+  }): Promise<boolean> {
+    return mutateBrief(`/api/briefs/${brief.slug}/items`, 'POST', payload);
+  }
+
+  async function handleUpdateQuestion(
+    questionId: string,
+    patch: { text?: string; asked?: boolean },
+  ) {
+    await mutateBrief(`/api/briefs/${brief.slug}/questions/${questionId}`, 'PATCH', patch);
+  }
+
+  async function handleDelete() {
+    if (deleting) return;
+    setDeleting(true);
+    setErrorBanner(null);
+
+    try {
+      const res = await fetch(`/api/briefs/${brief.slug}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const payload = (await res.json()) as { error?: { message?: string } };
+        setErrorBanner({
+          message: payload.error?.message ?? 'Failed to delete draft.',
+          retry: () => void handleDelete(),
+        });
+        setDeleting(false);
+        return;
+      }
+      router.push('/');
+    } catch {
+      setErrorBanner({
+        message: 'Network error while deleting draft.',
+        retry: () => void handleDelete(),
+      });
+      setDeleting(false);
+    }
+  }
+
+  function handleSelectFromSource(itemId: string) {
+    setFocusedItemId(itemId);
+    setHoveredItemId(itemId);
+    setRightTab('review');
+    setMobilePane('review');
+  }
+
+  const activeRightTab = mobilePane === 'source' ? rightTab : mobilePane;
+
+  return (
+    <>
+      <WorkspaceHeader
+        versionCount={brief.versionCount}
+        saveState={saveState}
+        deleting={deleting}
+        onDelete={handleDelete}
+      />
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+        {errorBanner ? (
+          <div
+            role="alert"
+            className="mb-4 flex flex-wrap items-center justify-between gap-2 border border-missing-ink bg-missing-tint px-3 py-2 text-[14px] text-missing-ink"
+          >
+            <span>{errorBanner.message}</span>
+            <button
+              type="button"
+              onClick={errorBanner.retry}
+              className="rounded-sm border border-missing-ink bg-sheet px-2.5 py-1 text-[13px] font-medium"
+            >
+              Retry
+            </button>
+          </div>
+        ) : null}
+
+        <div
+          className="mb-4 flex border-b border-rule lg:hidden"
+          role="tablist"
+          aria-label="Workspace sections"
+        >
+          {(
+            [
+              { id: 'source', label: 'Source' },
+              { id: 'review', label: 'Review' },
+              { id: 'brief', label: 'Brief' },
+              { id: 'questions', label: 'Questions' },
+            ] as const
+          ).map((tab) => {
+            const selected = mobilePane === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => {
+                  setMobilePane(tab.id);
+                  if (tab.id !== 'source') setRightTab(tab.id);
+                }}
+                className={`border-b-2 px-3 py-2 text-[14px] font-medium transition-colors duration-120 ${
+                  selected ? 'border-ink text-ink' : 'border-transparent text-ink-2 hover:text-ink'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
+          <div
+            className={`lg:col-span-5 lg:sticky lg:top-6 ${
+              mobilePane === 'source' ? 'block' : 'hidden lg:block'
+            }`}
+          >
+            {primarySource ? (
+              <SourcePane
+                source={primarySource}
+                items={brief.items}
+                itemNumberMap={itemNumberMap}
+                activeItemId={hoveredItemId}
+                onHoverItem={setHoveredItemId}
+                onSelectItem={handleSelectFromSource}
+                onAddSelection={handleAddSelection}
+              />
+            ) : null}
+          </div>
+
+          <div className={`lg:col-span-7 ${mobilePane === 'source' ? 'hidden lg:block' : 'block'}`}>
+            <div
+              className="mb-5 hidden border-b border-rule lg:flex"
+              role="tablist"
+              aria-label="Draft views"
+            >
+              {(
+                [
+                  { id: 'review', label: 'Review' },
+                  { id: 'brief', label: 'Brief' },
+                  { id: 'questions', label: 'Questions' },
+                ] as const
+              ).map((tab) => {
+                const selected = activeRightTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => {
+                      setRightTab(tab.id);
+                      setMobilePane(tab.id);
+                    }}
+                    className={`border-b-2 px-4 py-2 text-[15px] font-medium transition-colors duration-120 ${
+                      selected
+                        ? 'border-ink text-ink'
+                        : 'border-transparent text-ink-2 hover:text-ink'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeRightTab === 'review' ? (
+              <ReviewTab
+                items={brief.items}
+                itemNumberMap={itemNumberMap}
+                activeItemId={hoveredItemId}
+                focusedItemId={focusedItemId}
+                onHoverItem={setHoveredItemId}
+                onUpdateItem={handleUpdateItem}
+              />
+            ) : activeRightTab === 'brief' ? (
+              <BriefTab brief={brief} onUpdateItem={handleUpdateItem} />
+            ) : (
+              <QuestionsTab questions={brief.questions} onUpdateQuestion={handleUpdateQuestion} />
+            )}
+          </div>
+        </div>
+      </main>
+
+      <footer className="border-t border-rule bg-paper">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-ink-2 sm:px-6">
+          <span>Anyone with this link can open this draft.</span>
+          <Link
+            href="/accuracy"
+            className="underline decoration-rule underline-offset-4 hover:text-ink"
+          >
+            Eval report
+          </Link>
+        </div>
+      </footer>
+    </>
+  );
+}
