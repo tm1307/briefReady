@@ -2,11 +2,14 @@ import { DETECTOR_ID, DIMENSION, ITEM_CATEGORY, ITEM_STATUS } from '../constants
 import type { Candidate, Segment } from '../types';
 import { overlaps } from './shared';
 
-const EXPLICIT_REF_REGEX =
-  /\b(?:similar\s+to|inspired\s+by|same\s+(?:style|vibe|feel|look)\s+as|along\s+the\s+lines\s+of|in\s+the\s+style\s+of|something\s+like)\s+([a-z0-9][a-z0-9.&-]*(?:\s+(?!and\b|or\b|but\b|with\b|for\b|to\b|in\b|on\b|as\b|if\b|that\b|which\b)[a-z0-9][a-z0-9.&-]*)?)/gi;
+const BRAND_TOKEN = '[a-z0-9][a-z0-9&-]*';
+const EXPLICIT_REF_REGEX = new RegExp(
+  `\\b(?:similar\\s+to|inspired\\s+by|same\\s+(?:style|vibe|feel|look)\\s+as|along\\s+the\\s+lines\\s+of|in\\s+the\\s+style\\s+of|something\\s+like)\\s+(${BRAND_TOKEN}(?:\\.${BRAND_TOKEN})*(?:\\s+(?!and\\b|or\\b|but\\b|with\\b|for\\b|to\\b|in\\b|on\\b|as\\b|if\\b|that\\b|which\\b)${BRAND_TOKEN}(?:\\.${BRAND_TOKEN})*)?)`,
+  'gi',
+);
 
 const LIKE_PROPER_REGEX =
-  /(?<!\b(?:would|should|could|will|might|things|stuff|something|looks?)\s)\blike\s+([A-Z][A-Za-z0-9.&-]*(?:\s+[A-Z][A-Za-z0-9.&-]*)?)\b/g;
+  /(?<!\b(?:would|should|could|will|might|things|stuff|something|looks?)\s)\blike\s+([A-Z][A-Za-z0-9&-]+(?:\.[A-Za-z0-9&-]+)*(?:\s+[A-Z][A-Za-z0-9&-]+(?:\.[A-Za-z0-9&-]+)*)?)\b/g;
 
 const IGNORED_TARGETS = new Set([
   'that',

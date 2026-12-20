@@ -25,6 +25,8 @@ function resolveDeliverableFeatureDuplicates(candidates: Candidate[]): Candidate
         } else {
           overlappingFeatureSpans.add(key);
         }
+      } else if (f.quoteStart >= d.quoteStart && f.quoteEnd <= d.quoteEnd) {
+        overlappingFeatureSpans.add(`${f.quoteStart}:${f.quoteEnd}`);
       }
     }
   }

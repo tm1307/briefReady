@@ -33,7 +33,9 @@ export function inferDimensionFromContext(text: string): Dimension {
   ) {
     return DIMENSION.TIMELINE;
   }
-  if (/\b(color|colour|style|theme|font|look|feel|design|brand|minimal|modern)\b/.test(lower)) {
+  if (
+    /\b(colors?|colours?|style|theme|fonts?|look|feel|design|brand|minimal|modern)\b/.test(lower)
+  ) {
     return DIMENSION.STYLE;
   }
   if (

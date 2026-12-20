@@ -3,11 +3,11 @@ import type { Candidate, Segment } from '../types';
 import { overlaps } from './shared';
 
 const CURRENCY_SYMBOL_REGEX =
-  /(?:₹|rs\.?|inr|usd|eur|gbp|\$|€|£)\s*(\d[\d,]*(?:\.\d+)?)\s*(k|lakh|lakhs|cr|crore|m)?\b/gi;
+  /(?:₹|rs\.?|inr|usd|eur|gbp|\$|€|£)\s*(\d+(?:,\d{2,3})*(?:\.\d+)?)(?:\s*(k|lakh|lakhs|cr|crore|m))?\b/gi;
 const SUFFIX_CURRENCY_REGEX =
-  /\b(\d[\d,]*(?:\.\d+)?)\s*(k|lakh|lakhs|cr|crore|m)?\s*(?:inr|usd|eur|gbp|rupees|dollars|euros|pounds)\b/gi;
+  /\b(\d+(?:,\d{2,3})*(?:\.\d+)?)\s*(k|lakh|lakhs|cr|crore|m)?\s*(?:inr|usd|eur|gbp|rupees|dollars|euros|pounds)\b/gi;
 const BUDGET_KEYWORD_REGEX =
-  /\bbudget\s+(?:is|of|around|under|about|up\s+to)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|lakh|lakhs)?\b/gi;
+  /\bbudget\s+(?:is|of|around|under|about|up\s+to)?\s*(\d+(?:,\d{2,3})*(?:\.\d+)?)(?:\s*(k|lakh|lakhs))?\b/gi;
 
 function computeAmount(rawNumber: string, suffix?: string): number {
   const base = Number.parseFloat(rawNumber.replace(/,/g, ''));

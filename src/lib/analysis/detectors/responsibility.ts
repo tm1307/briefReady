@@ -22,7 +22,7 @@ const READY_REGEX = new RegExp(
 );
 
 const APPROVAL_REGEX =
-  /\b([a-z]+(?:\s+[a-z]+)?)\s+(?:will|'ll)\s+(?:approve|sign\s+off(?:\s+on)?)\b/gi;
+  /\b(?!and\b|or\b|but\b|then\b|so\b)([a-z]+(?:\s+(?!and\b|or\b|but\b|will\b)[a-z]+)?)\s+(?:will|'ll)\s+(?:approve|sign\s+off(?:\s+on)?)\b/gi;
 
 function resolveAsset(rawAsset: string): { asset: string; dimension: Dimension } {
   const mapped = ASSET_DIMENSION_MAP[rawAsset.toLowerCase()];
