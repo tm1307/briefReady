@@ -7,6 +7,9 @@ export interface VagueTermEntry {
 }
 
 export const VAGUE_TERMS: readonly VagueTermEntry[] = [
+  { phrase: 'make it pop', dimension: DIMENSION.STYLE, labelPrefix: 'Unclear style' },
+  { phrase: 'credible', dimension: DIMENSION.STYLE, labelPrefix: 'Unclear style' },
+  { phrase: 'trustworthy', dimension: DIMENSION.STYLE, labelPrefix: 'Unclear style' },
   { phrase: 'modern', dimension: DIMENSION.STYLE, labelPrefix: 'Unclear style' },
   { phrase: 'clean', dimension: DIMENSION.STYLE, labelPrefix: 'Unclear style' },
   { phrase: 'sleek', dimension: DIMENSION.STYLE, labelPrefix: 'Unclear style' },
@@ -28,6 +31,8 @@ export const VAGUE_TERMS: readonly VagueTermEntry[] = [
   { phrase: 'corporate', dimension: DIMENSION.STYLE, labelPrefix: 'Unclear style' },
 
   { phrase: 'quick turnaround', dimension: DIMENSION.TIMELINE, labelPrefix: 'Unclear timeline' },
+  { phrase: 'how fast', dimension: DIMENSION.TIMELINE, labelPrefix: 'Unclear timeline' },
+  { phrase: 'how soon', dimension: DIMENSION.TIMELINE, labelPrefix: 'Unclear timeline' },
   { phrase: 'right away', dimension: DIMENSION.TIMELINE, labelPrefix: 'Unclear timeline' },
   { phrase: 'immediately', dimension: DIMENSION.TIMELINE, labelPrefix: 'Unclear timeline' },
   { phrase: 'urgently', dimension: DIMENSION.TIMELINE, labelPrefix: 'Unclear timeline' },
@@ -40,6 +45,10 @@ export const VAGUE_TERMS: readonly VagueTermEntry[] = [
   { phrase: 'no rush', dimension: DIMENSION.TIMELINE, labelPrefix: 'Unclear timeline' },
 
   { phrase: 'budget-friendly', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear budget' },
+  { phrase: 'budget tbd', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear budget' },
+  { phrase: 'flexible budget', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear budget' },
+  { phrase: 'flexible', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear budget' },
+  { phrase: 'tbd', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear decision' },
   { phrase: 'cost-effective', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear budget' },
   { phrase: 'tight budget', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear budget' },
   { phrase: 'low-cost', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear budget' },
@@ -49,6 +58,20 @@ export const VAGUE_TERMS: readonly VagueTermEntry[] = [
   { phrase: 'reasonable', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear budget' },
   { phrase: 'cheap', dimension: DIMENSION.BUDGET, labelPrefix: 'Unclear budget' },
 
+  {
+    phrase: 'unlimited revisions',
+    dimension: DIMENSION.REVISIONS,
+    labelPrefix: 'Uncapped revisions',
+  },
+  { phrase: 'clean it up', dimension: DIMENSION.SCOPE, labelPrefix: 'Unclear scope' },
+  { phrase: 'quick project', dimension: DIMENSION.SCOPE, labelPrefix: 'Unclear scope' },
+  { phrase: 'simple task', dimension: DIMENSION.SCOPE, labelPrefix: 'Unclear scope' },
+  { phrase: 'full support', dimension: DIMENSION.SCOPE, labelPrefix: 'Unclear scope' },
+  { phrase: 'end-to-end', dimension: DIMENSION.SCOPE, labelPrefix: 'Unclear scope' },
+  { phrase: 'end to end', dimension: DIMENSION.SCOPE, labelPrefix: 'Unclear scope' },
+  { phrase: 'redesign', dimension: DIMENSION.SCOPE, labelPrefix: 'Unclear scope' },
+  { phrase: 'revamp', dimension: DIMENSION.SCOPE, labelPrefix: 'Unclear scope' },
+  { phrase: 'refresh', dimension: DIMENSION.SCOPE, labelPrefix: 'Unclear scope' },
   { phrase: 'things like that', dimension: DIMENSION.SCOPE, labelPrefix: 'Open-ended scope' },
   { phrase: 'stuff like that', dimension: DIMENSION.SCOPE, labelPrefix: 'Open-ended scope' },
   { phrase: 'and so on', dimension: DIMENSION.SCOPE, labelPrefix: 'Open-ended scope' },

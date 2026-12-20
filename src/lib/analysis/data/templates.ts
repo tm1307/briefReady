@@ -58,7 +58,8 @@ export const QUESTION_TEMPLATES: Readonly<Record<Dimension, QuestionTemplate>> =
   [DIMENSION.REVISIONS]: {
     dimension: DIMENSION.REVISIONS,
     priority: PRIORITY.CLARIFY,
-    unclearTemplate: (quote) => `Regarding "${quote}" — how many revision rounds are expected?`,
+    unclearTemplate: (quote) =>
+      `Regarding "${quote}" — can we agree on a specific cap (for example, 2 rounds of revisions)?`,
   },
   [DIMENSION.APPROVAL]: {
     dimension: DIMENSION.APPROVAL,

@@ -33,7 +33,8 @@ export const GENERIC_SLOTS: readonly SlotDefinition[] = [
     dimension: DIMENSION.CONTENT,
     priority: PRIORITY.START,
     satisfiedBy: { dimensions: [DIMENSION.CONTENT] },
-    question: 'Who is responsible for providing final text, images, and other content?',
+    question:
+      'Who is supplying the final copy, imagery, and account/hosting logins, and when will they be ready?',
   },
   {
     id: 'slot:deadline',
@@ -74,7 +75,7 @@ export const GENERIC_SLOTS: readonly SlotDefinition[] = [
     dimension: DIMENSION.REVISIONS,
     priority: PRIORITY.CLARIFY,
     satisfiedBy: { dimensions: [DIMENSION.REVISIONS] },
-    question: 'How many revision rounds should be included in the scope?',
+    question: 'How many rounds of revisions should be included (for example, 2 rounds)?',
   },
   {
     id: 'slot:approver',
@@ -82,7 +83,7 @@ export const GENERIC_SLOTS: readonly SlotDefinition[] = [
     dimension: DIMENSION.APPROVAL,
     priority: PRIORITY.CLARIFY,
     satisfiedBy: { dimensions: [DIMENSION.APPROVAL] },
-    question: 'Who has final sign-off authority on milestones and completion?',
+    question: 'Who is the single decision-maker with final sign-off authority?',
   },
   {
     id: 'slot:definition_of_done',

@@ -95,6 +95,18 @@ describe('detectors', () => {
     expect(dimensions).toContain('a few:scope');
   });
 
+  it('detectVagueTerms flags common freelancer red flags', () => {
+    const text =
+      'Redesign our website, make it pop, unlimited revisions, budget TBD, how fast can you start?';
+    const found = detectVagueTerms(text, segmentText(text));
+    const pairs = found.map((c) => `${c.quoteText.toLowerCase()}:${c.dimension}`);
+    expect(pairs).toContain('redesign:scope');
+    expect(pairs).toContain('make it pop:style');
+    expect(pairs).toContain('unlimited revisions:revisions');
+    expect(pairs).toContain('budget tbd:budget');
+    expect(pairs).toContain('how fast:timeline');
+  });
+
   it('detectReferences flags brand comparisons without flagging "would like"', () => {
     const text = 'I would like a site similar to Airbnb or like Stripe.';
     const found = detectReferences(text, segmentText(text));
