@@ -1,0 +1,131 @@
+import Link from 'next/link';
+import latestReport from '../../../eval/latest-report.json';
+import type { EvalReport } from '../../../eval/evaluate';
+
+function formatPct(value: number): string {
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+export default function AccuracyPage() {
+  const report = latestReport as EvalReport;
+
+  return (
+    <>
+      <header className="border-b border-rule bg-paper">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+          <Link href="/" className="font-serif text-[22px] font-semibold tracking-tight text-ink">
+            BriefReady
+          </Link>
+          <Link
+            href="/"
+            className="rounded-sm border border-rule bg-sheet px-3 py-1.5 text-[13px] text-ink transition-colors duration-120 hover:border-ink"
+          >
+            New request
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-8 sm:px-6">
+        <div>
+          <h1 className="font-serif text-[28px] font-medium text-ink">Evaluation report</h1>
+          <p className="mt-1 text-[15px] text-ink-2">{report.datasetNote}</p>
+          <p className="mt-1 font-mono text-[13px] text-ink-2">Generated: {report.generatedAt}</p>
+        </div>
+
+        <section aria-label="Summary metrics" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="border border-rule bg-sheet p-4">
+            <div className="text-[13px] text-ink-2">Confirmed precision</div>
+            <div className="mt-1 font-mono text-[22px] font-medium text-ink">
+              {formatPct(report.confirmedPrecision)}
+            </div>
+            <div className="font-mono text-[13px] text-ink-2">
+              {report.totals.confirmedMatched} / {report.totals.confirmedPredicted}
+            </div>
+          </div>
+
+          <div className="border border-rule bg-sheet p-4">
+            <div className="text-[13px] text-ink-2">Unclear recall</div>
+            <div className="mt-1 font-mono text-[22px] font-medium text-ink">
+              {formatPct(report.unclearRecall)}
+            </div>
+            <div className="font-mono text-[13px] text-ink-2">
+              {report.totals.unclearMatched} / {report.totals.unclearExpected}
+            </div>
+          </div>
+
+          <div className="border border-rule bg-sheet p-4">
+            <div className="text-[13px] text-ink-2">Missing recall</div>
+            <div className="mt-1 font-mono text-[22px] font-medium text-ink">
+              {formatPct(report.missingRecall)}
+            </div>
+            <div className="font-mono text-[13px] text-ink-2">
+              {report.totals.missingMatched} / {report.totals.missingExpected}
+            </div>
+          </div>
+
+          <div className="border border-rule bg-sheet p-4">
+            <div className="text-[13px] text-ink-2">Unsupported Confirmed</div>
+            <div className="mt-1 font-mono text-[22px] font-medium text-confirmed-ink">
+              {report.unsupportedConfirmedCount}
+            </div>
+            <div className="text-[13px] text-ink-2">Span verifier invariant</div>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-[17px] font-medium text-ink">Per-request breakdown</h2>
+          <div className="overflow-x-auto border border-rule bg-sheet">
+            <table className="w-full border-collapse text-left text-[14px]">
+              <thead>
+                <tr className="border-b border-rule bg-paper text-[13px] text-ink-2">
+                  <th className="px-3 py-2 font-medium">Case</th>
+                  <th className="px-3 py-2 font-medium">Confirmed</th>
+                  <th className="px-3 py-2 font-medium">Unclear</th>
+                  <th className="px-3 py-2 font-medium">Missing</th>
+                  <th className="px-3 py-2 font-medium">Notes / misses</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.cases.map((c) => {
+                  const notes: string[] = [];
+                  if (c.missedConfirmed.length > 0) {
+                    notes.push(`Missed confirmed: ${c.missedConfirmed.join(', ')}`);
+                  }
+                  if (c.extraConfirmed.length > 0) {
+                    notes.push(`Extra confirmed: ${c.extraConfirmed.join(', ')}`);
+                  }
+                  if (c.missedUnclear.length > 0) {
+                    notes.push(`Missed unclear: ${c.missedUnclear.join(', ')}`);
+                  }
+                  if (c.missedMissingSlots.length > 0) {
+                    notes.push(`Missed slots: ${c.missedMissingSlots.join(', ')}`);
+                  }
+
+                  return (
+                    <tr key={c.id} className="border-b border-rule last:border-b-0">
+                      <td className="px-3 py-2 font-medium text-ink">
+                        <span className="font-mono text-[13px] text-ink-2">{c.id}</span> {c.title}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[13px]">
+                        {c.confirmedMatched}/{c.confirmedExpected} (pred {c.confirmedPredicted})
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[13px]">
+                        {c.unclearMatched}/{c.unclearExpected}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[13px]">
+                        {c.missingMatched}/{c.missingExpected}
+                      </td>
+                      <td className="px-3 py-2 text-[13px] text-ink-2">
+                        {notes.length === 0 ? 'Exact match' : notes.join(' · ')}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </>
+  );
+}

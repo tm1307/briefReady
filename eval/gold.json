@@ -1,0 +1,386 @@
+[
+  {
+    "id": "g01",
+    "title": "Minimal vague website",
+    "text": "Build a modern website quickly",
+    "expectedConfirmed": [{ "quoteText": "website", "category": "deliverable" }],
+    "expectedUnclear": [
+      { "quoteText": "modern", "dimension": "style" },
+      { "quoteText": "quickly", "dimension": "timeline" }
+    ],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:key_features",
+      "slot:content_owner",
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g02",
+    "title": "Dental clinic site with booking",
+    "text": "Hi, we need a modern website for our dental clinic with appointment booking and a contact form. Something clean like Practo. I will send the photos and text next week, need it quickly within a reasonable budget.",
+    "expectedConfirmed": [
+      { "quoteText": "website", "category": "deliverable" },
+      { "quoteText": "appointment booking", "category": "feature" },
+      { "quoteText": "contact form", "category": "feature" },
+      { "quoteText": "I will send the photos", "category": "responsibility" },
+      { "quoteText": "next week", "category": "deadline" }
+    ],
+    "expectedUnclear": [
+      { "quoteText": "modern", "dimension": "style" },
+      { "quoteText": "clean", "dimension": "style" },
+      { "quoteText": "like Practo", "dimension": "style" },
+      { "quoteText": "quickly", "dimension": "timeline" },
+      { "quoteText": "reasonable", "dimension": "budget" }
+    ],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g03",
+    "title": "Online bakery store with INR budget",
+    "text": "Looking to build an online store for 5 pages with Razorpay payments and user login. Maybe a blog later if possible. Budget ₹40k and launch by Friday.",
+    "expectedConfirmed": [
+      { "quoteText": "online store", "category": "deliverable" },
+      { "quoteText": "5 pages", "category": "quantity" },
+      { "quoteText": "Razorpay payments", "category": "feature" },
+      { "quoteText": "user login", "category": "feature" },
+      { "quoteText": "blog", "category": "feature" },
+      { "quoteText": "₹40k", "category": "budget" },
+      { "quoteText": "by Friday", "category": "deadline" }
+    ],
+    "expectedUnclear": [
+      { "quoteText": "Maybe", "dimension": "scope" },
+      { "quoteText": "if possible", "dimension": "scope" }
+    ],
+    "expectedMissingSlots": [
+      "slot:content_owner",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g04",
+    "title": "SaaS logo and landing page",
+    "text": "Can you design a sleek logo and a 3-page landing page for our analytics tool? Similar to Linear. Not sure about the colors yet, maybe dark mode.",
+    "expectedConfirmed": [
+      { "quoteText": "logo", "category": "deliverable" },
+      { "quoteText": "landing page", "category": "deliverable" },
+      { "quoteText": "dark mode", "category": "feature" }
+    ],
+    "expectedUnclear": [
+      { "quoteText": "sleek", "dimension": "style" },
+      { "quoteText": "Similar to Linear", "dimension": "style" },
+      { "quoteText": "Not sure", "dimension": "style" },
+      { "quoteText": "maybe", "dimension": "scope" }
+    ],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:content_owner",
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g05",
+    "title": "Just make me an app",
+    "text": "make me an app",
+    "expectedConfirmed": [{ "quoteText": "app", "category": "deliverable" }],
+    "expectedUnclear": [],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:key_features",
+      "slot:content_owner",
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g06",
+    "title": "Mobile app with explicit date and USD budget",
+    "text": "Need a mobile app with user login, push notifications, and search across 8 screens. Budget $2,500 and finish by Jan 20. You handle deployment.",
+    "expectedConfirmed": [
+      { "quoteText": "mobile app", "category": "deliverable" },
+      { "quoteText": "user login", "category": "feature" },
+      { "quoteText": "push notifications", "category": "feature" },
+      { "quoteText": "search", "category": "feature" },
+      { "quoteText": "8 screens", "category": "quantity" },
+      { "quoteText": "$2,500", "category": "budget" },
+      { "quoteText": "by Jan 20", "category": "deadline" },
+      { "quoteText": "You handle deployment", "category": "responsibility" }
+    ],
+    "expectedUnclear": [],
+    "expectedMissingSlots": [
+      "slot:content_owner",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g07",
+    "title": "Explainer video with 4k false-positive trap",
+    "text": "Produce a 60 seconds explainer video in 4k resolution ASAP. I will share brand guidelines and Rohan will approve.",
+    "expectedConfirmed": [
+      { "quoteText": "explainer video", "category": "deliverable" },
+      { "quoteText": "60 seconds", "category": "quantity" },
+      { "quoteText": "I will share brand guidelines", "category": "responsibility" },
+      { "quoteText": "Rohan will approve", "category": "responsibility" }
+    ],
+    "expectedUnclear": [{ "quoteText": "ASAP", "dimension": "timeline" }],
+    "expectedMissingSlots": [
+      "slot:key_features",
+      "slot:content_owner",
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:revisions",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g08",
+    "title": "Brand identity with revisions and alternatives",
+    "text": "We need a brand identity or logo with 3 concepts and 2 revisions. Keep it minimalist and affordable, etc.",
+    "expectedConfirmed": [
+      { "quoteText": "brand identity", "category": "deliverable" },
+      { "quoteText": "logo", "category": "deliverable" },
+      { "quoteText": "3 concepts", "category": "quantity" },
+      { "quoteText": "2 revisions", "category": "quantity" }
+    ],
+    "expectedUnclear": [
+      { "quoteText": "minimalist", "dimension": "style" },
+      { "quoteText": "affordable", "dimension": "budget" },
+      { "quoteText": "etc.", "dimension": "scope" }
+    ],
+    "expectedMissingSlots": [
+      "slot:key_features",
+      "slot:content_owner",
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g09",
+    "title": "Dashboard portal with CSV export",
+    "text": "Build an admin portal with filtering, CSV export, and role-based access within 3 weeks. We have the copy ready.",
+    "expectedConfirmed": [
+      { "quoteText": "admin portal", "category": "deliverable" },
+      { "quoteText": "filtering", "category": "feature" },
+      { "quoteText": "CSV export", "category": "feature" },
+      { "quoteText": "role-based access", "category": "feature" },
+      { "quoteText": "within 3 weeks", "category": "deadline" },
+      { "quoteText": "We have the copy ready", "category": "responsibility" }
+    ],
+    "expectedUnclear": [],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g10",
+    "title": "REST API backend with webhooks",
+    "text": "Develop a REST API with authentication, webhooks, and Stripe payments. Budget is Rs. 1.5 lakh and deadline is 2026-12-30.",
+    "expectedConfirmed": [
+      { "quoteText": "REST API", "category": "deliverable" },
+      { "quoteText": "authentication", "category": "feature" },
+      { "quoteText": "webhooks", "category": "feature" },
+      { "quoteText": "Stripe payments", "category": "feature" },
+      { "quoteText": "Rs. 1.5 lakh", "category": "budget" },
+      { "quoteText": "2026-12-30", "category": "deadline" }
+    ],
+    "expectedUnclear": [],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:content_owner",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g11",
+    "title": "Portfolio site with vague quality terms",
+    "text": "Create a portfolio site that is user-friendly, responsive, and polished. Only a few pages, cheap if possible.",
+    "expectedConfirmed": [{ "quoteText": "portfolio site", "category": "deliverable" }],
+    "expectedUnclear": [
+      { "quoteText": "user-friendly", "dimension": "quality" },
+      { "quoteText": "polished", "dimension": "quality" },
+      { "quoteText": "a few", "dimension": "scope" },
+      { "quoteText": "cheap", "dimension": "budget" },
+      { "quoteText": "if possible", "dimension": "scope" }
+    ],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:key_features",
+      "slot:content_owner",
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g12",
+    "title": "Multi-language Shopify store",
+    "text": "Need a Shopify store with multi-language support, reviews, and live chat for 20 products. You handle hosting and I will provide images.",
+    "expectedConfirmed": [
+      { "quoteText": "Shopify store", "category": "deliverable" },
+      { "quoteText": "multi-language", "category": "feature" },
+      { "quoteText": "reviews", "category": "feature" },
+      { "quoteText": "live chat", "category": "feature" },
+      { "quoteText": "20 products", "category": "quantity" },
+      { "quoteText": "You handle hosting", "category": "responsibility" },
+      { "quoteText": "I will provide images", "category": "responsibility" }
+    ],
+    "expectedUnclear": [],
+    "expectedMissingSlots": [
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g13",
+    "title": "Pitch deck with vague style and reference",
+    "text": "Design a 12 slides pitch deck inspired by Airbnb. Needs to look premium and eye-catching before Monday.",
+    "expectedConfirmed": [
+      { "quoteText": "12 slides", "category": "quantity" },
+      { "quoteText": "pitch deck", "category": "deliverable" },
+      { "quoteText": "before Monday", "category": "deadline" }
+    ],
+    "expectedUnclear": [
+      { "quoteText": "inspired by Airbnb", "dimension": "style" },
+      { "quoteText": "premium", "dimension": "style" },
+      { "quoteText": "eye-catching", "dimension": "style" }
+    ],
+    "expectedMissingSlots": [
+      "slot:key_features",
+      "slot:content_owner",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g14",
+    "title": "Event poster and brochure",
+    "text": "Need a vibrant poster and brochure for our conference, maybe 2 options. Budget around INR 15,000, deliver end of month.",
+    "expectedConfirmed": [
+      { "quoteText": "poster", "category": "deliverable" },
+      { "quoteText": "brochure", "category": "deliverable" },
+      { "quoteText": "2 options", "category": "quantity" },
+      { "quoteText": "INR 15,000", "category": "budget" },
+      { "quoteText": "end of month", "category": "deadline" }
+    ],
+    "expectedUnclear": [
+      { "quoteText": "vibrant", "dimension": "style" },
+      { "quoteText": "maybe", "dimension": "scope" }
+    ],
+    "expectedMissingSlots": [
+      "slot:key_features",
+      "slot:content_owner",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g15",
+    "title": "Newsletter setup with hedging",
+    "text": "Looking for a simple newsletter setup with analytics, probably Mailchimp or Substack. Need it soon.",
+    "expectedConfirmed": [
+      { "quoteText": "newsletter", "category": "deliverable" },
+      { "quoteText": "analytics", "category": "feature" }
+    ],
+    "expectedUnclear": [
+      { "quoteText": "simple", "dimension": "scope" },
+      { "quoteText": "probably", "dimension": "scope" },
+      { "quoteText": "Mailchimp or Substack", "dimension": "scope" },
+      { "quoteText": "soon", "dimension": "timeline" }
+    ],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:content_owner",
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g16",
+    "title": "Unrelated non-project greeting",
+    "text": "Hello, please call me back when you have a free moment today.",
+    "expectedConfirmed": [],
+    "expectedUnclear": [],
+    "expectedMissingSlots": [
+      "slot:deliverable_type",
+      "slot:scope_size",
+      "slot:key_features",
+      "slot:content_owner",
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  }
+]
