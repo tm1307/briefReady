@@ -2,7 +2,7 @@
 
 BriefReady turns a vague client message into a structured draft brief. It separates **Confirmed** details (anchored to exact quotes from the client's message) from **Unclear** wording and **Missing** decisions, and compiles a brief, a deliverables checklist, and prioritised client questions without inventing requirements.
 
-Live app: _(deploy `main` to Vercel and replace with production URL)_
+Live app: https://briefready-lac-psi.vercel.app
 
 ## Run locally
 
