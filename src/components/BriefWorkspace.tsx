@@ -298,8 +298,7 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
       </main>
 
       <footer className="border-t border-rule bg-paper">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-ink-2 sm:px-6">
-          <span>Anyone with this link can open this draft.</span>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-2 px-4 py-4 text-[13px] text-ink-2 sm:px-6">
           <Link
             href="/accuracy"
             className="underline decoration-rule underline-offset-4 hover:text-ink"

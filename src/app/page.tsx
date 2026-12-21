@@ -66,8 +66,7 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-rule bg-paper">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-ink-2 sm:px-6">
-          <span>Anyone with this link can open this draft.</span>
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-end gap-2 px-4 py-4 text-[13px] text-ink-2 sm:px-6">
           <span>No sign-in required · Drafts can be deleted anytime</span>
         </div>
       </footer>
