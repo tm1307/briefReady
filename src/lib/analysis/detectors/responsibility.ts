@@ -9,10 +9,10 @@ const ASSET_ALT = ASSET_KEYS.map(escapeRegExp).join('|');
 const CLIENT_ACTORS = '(?:i|we|our\\s+team|the\\s+client|client|founder|owner)';
 const PROVIDER_ACTORS = '(?:you|your\\s+team|agency|developer|designer|vendor)';
 const VERBS =
-  "(?:will|can|shall|'ll)?\\s*(?:send|provide|supply|share|deliver|handle|manage|take\\s+care\\s+of|own|do|set\\s+up|setup|deploy|host|write|give|approve|review)";
+  "(?:\\s*(?:'ll|\\s+(?:will|can|shall))?\\s*(?:send|provide|supply|share|deliver|handle|manage|take\\s+care\\s+of|own|do|set\\s+up|setup|deploy|host|write|give|approve|review))";
 
 const RESPONSIBILITY_REGEX = new RegExp(
-  `\\b(${CLIENT_ACTORS}|${PROVIDER_ACTORS})\\s+${VERBS}\\s+(?:the\\s+|all\\s+|our\\s+)?(${ASSET_ALT})\\b`,
+  `\\b(${CLIENT_ACTORS}|${PROVIDER_ACTORS})${VERBS}\\s+(?:the\\s+|all\\s+|our\\s+)?(${ASSET_ALT})\\b`,
   'gi',
 );
 

@@ -1,7 +1,7 @@
 import { DETECTOR_ID, DIMENSION, ITEM_CATEGORY, ITEM_STATUS } from '../constants';
 import { FEATURE_PATTERNS } from '../data/features';
 import type { Candidate, Segment } from '../types';
-import { buildPhraseRegex, overlaps } from './shared';
+import { buildPhraseRegex, isNegatedAt, overlaps } from './shared';
 
 const SORTED_PATTERNS = [...FEATURE_PATTERNS].sort((a, b) => b.phrase.length - a.phrase.length);
 
@@ -15,7 +15,7 @@ export function detectFeatures(text: string, _segments: Segment[]): Candidate[] 
     while (match !== null) {
       const start = match.index;
       const end = start + match[0].length;
-      if (!overlaps(usedRanges, start, end)) {
+      if (!overlaps(usedRanges, start, end) && !isNegatedAt(text, start)) {
         usedRanges.push({ start, end });
         candidates.push({
           detectorId: DETECTOR_ID.FEATURE,

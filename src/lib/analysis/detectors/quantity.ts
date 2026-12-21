@@ -5,7 +5,7 @@ import { escapeRegExp } from './shared';
 
 const NUMBER_WORD_ALT = Object.keys(NUMBER_WORDS).map(escapeRegExp).join('|');
 const UNIT_ALT = Object.keys(QUANTITY_UNITS).map(escapeRegExp).join('|');
-const QUANTITY_REGEX = new RegExp(`\\b(\\d+|${NUMBER_WORD_ALT})\\s+(${UNIT_ALT})\\b`, 'gi');
+const QUANTITY_REGEX = new RegExp(`\\b(\\d+|${NUMBER_WORD_ALT})(?:\\s+|-)(${UNIT_ALT})\\b`, 'gi');
 
 function parseAmount(raw: string): number | null {
   const lower = raw.toLowerCase();

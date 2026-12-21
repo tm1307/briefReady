@@ -5,6 +5,11 @@ export interface FeaturePattern {
 }
 
 export const FEATURE_PATTERNS: readonly FeaturePattern[] = [
+  { phrase: 'guest checkout', canonical: 'checkout', label: 'Guest checkout' },
+  { phrase: 'guests check out', canonical: 'checkout', label: 'Guest checkout' },
+  { phrase: 'upi payments', canonical: 'payments', label: 'UPI payments' },
+  { phrase: 'payment via upi', canonical: 'payments', label: 'UPI payment' },
+  { phrase: 'upi', canonical: 'payments', label: 'UPI payment' },
   { phrase: 'razorpay payments', canonical: 'payments', label: 'Razorpay payments' },
   { phrase: 'stripe payments', canonical: 'payments', label: 'Stripe payments' },
   { phrase: 'payment gateway', canonical: 'payments', label: 'Payment gateway' },

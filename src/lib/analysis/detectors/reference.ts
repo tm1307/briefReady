@@ -9,7 +9,7 @@ const EXPLICIT_REF_REGEX = new RegExp(
 );
 
 const LIKE_PROPER_REGEX =
-  /(?<!\b(?:would|should|could|will|might|things|stuff|something|looks?)\s)\blike\s+([A-Z][A-Za-z0-9&-]+(?:\.[A-Za-z0-9&-]+)*(?:\s+[A-Z][A-Za-z0-9&-]+(?:\.[A-Za-z0-9&-]+)*)?)\b/g;
+  /(?<!\b(?:would|should|could|will|might|things|stuff|something|looks?)\s)\b[Ll]ike\s+([A-Z][A-Za-z0-9&-]+(?:\.[A-Za-z0-9&-]+)*(?:\s+[A-Z][A-Za-z0-9&-]+(?:\.[A-Za-z0-9&-]+)*)?)\b/g;
 
 const IGNORED_TARGETS = new Set([
   'that',

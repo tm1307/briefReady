@@ -6,6 +6,7 @@ const CURRENCY_SYMBOL_REGEX =
   /(?:₹|rs\.?|inr|usd|eur|gbp|\$|€|£)\s*(\d+(?:,\d{2,3})*(?:\.\d+)?)(?:\s*(k|lakh|lakhs|cr|crore|m))?\b/gi;
 const SUFFIX_CURRENCY_REGEX =
   /\b(\d+(?:,\d{2,3})*(?:\.\d+)?)\s*(k|lakh|lakhs|cr|crore|m)?\s*(?:inr|usd|eur|gbp|rupees|dollars|euros|pounds)\b/gi;
+const INDIAN_MAGNITUDE_REGEX = /\b(\d+(?:,\d{2,3})*(?:\.\d+)?)\s*(lakh|lakhs|crore|cr)\b/gi;
 const BUDGET_KEYWORD_REGEX =
   /\bbudget\s+(?:is|of|around|under|about|up\s+to)?\s*(\d+(?:,\d{2,3})*(?:\.\d+)?)(?:\s*(k|lakh|lakhs))?\b/gi;
 
@@ -42,7 +43,12 @@ export function detectBudgets(text: string, _segments: Segment[]): Candidate[] {
   const candidates: Candidate[] = [];
   const usedRanges: Array<{ start: number; end: number }> = [];
 
-  const patterns = [CURRENCY_SYMBOL_REGEX, SUFFIX_CURRENCY_REGEX, BUDGET_KEYWORD_REGEX];
+  const patterns = [
+    CURRENCY_SYMBOL_REGEX,
+    SUFFIX_CURRENCY_REGEX,
+    INDIAN_MAGNITUDE_REGEX,
+    BUDGET_KEYWORD_REGEX,
+  ];
 
   for (const baseRegex of patterns) {
     const regex = new RegExp(baseRegex.source, baseRegex.flags);

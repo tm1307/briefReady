@@ -21,6 +21,14 @@ export function overlaps(
   return ranges.some((r) => start < r.end && end > r.start);
 }
 
+export function isNegatedAt(text: string, start: number): boolean {
+  const before = text.slice(Math.max(0, start - 36), start);
+  const clauseTail = before.split(/[.!?;,\r\n]/).pop() ?? '';
+  return /\b(?:no|not|without|skip|remove|exclude|never|don't\s+need|do\s+not\s+need|no\s+need\s+for)\s+(?:a\s+|an\s+|the\s+|any\s+)?$/i.test(
+    clauseTail,
+  );
+}
+
 export function inferDimensionFromContext(text: string): Dimension {
   const lower = text.toLowerCase();
   if (/\b(budget|cost|price|inr|usd|rupees|dollars|\$|₹|lakh)\b/.test(lower)) {
