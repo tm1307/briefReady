@@ -99,87 +99,91 @@ export function SourcePane({
 
   return (
     <section aria-labelledby="source-heading" className="space-y-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2
-          id="source-heading"
-          className="text-[13px] font-medium uppercase tracking-wide text-ink-2"
+      <div className="border border-rule bg-sheet">
+        <div className="flex items-center justify-between gap-2 border-b border-rule bg-paper px-4 py-2.5">
+          <h2
+            id="source-heading"
+            className="text-[13px] font-medium uppercase tracking-wide text-ink-2"
+          >
+            Original client request
+          </h2>
+          <span className="font-mono text-[13px] text-ink-2">{source.text.length} chars</span>
+        </div>
+
+        <div
+          ref={containerRef}
+          onMouseUp={handleSelectionCapture}
+          onKeyUp={handleSelectionCapture}
+          className="whitespace-pre-wrap p-5 font-serif text-[17px] leading-[1.75] text-ink sm:p-6"
         >
-          Original client request
-        </h2>
-        <span className="font-mono text-[13px] text-ink-2">{source.text.length} chars</span>
-      </div>
+          {slices.map((slice) => {
+            if (!slice.item) {
+              return (
+                <span key={`${slice.start}-${slice.end}`} data-source-offset={slice.start}>
+                  {slice.text}
+                </span>
+              );
+            }
 
-      <div
-        ref={containerRef}
-        onMouseUp={handleSelectionCapture}
-        onKeyUp={handleSelectionCapture}
-        className="whitespace-pre-wrap border border-rule bg-sheet p-5 font-serif text-[17px] leading-[1.65] text-ink"
-      >
-        {slices.map((slice) => {
-          if (!slice.item) {
+            const item = slice.item;
+            const num = itemNumberMap.get(item.id);
+            const colorClass =
+              item.status === ITEM_STATUS.CONFIRMED
+                ? 'bg-confirmed-tint text-confirmed-ink border-b-2 border-confirmed-ink'
+                : 'bg-unclear-tint text-unclear-ink border-b-2 border-unclear-ink';
+            const ringClass = activeItemId === item.id ? 'ring-2 ring-ink' : '';
+
             return (
-              <span key={`${slice.start}-${slice.end}`} data-source-offset={slice.start}>
-                {slice.text}
-              </span>
+              <mark
+                key={item.id}
+                ref={(node) => {
+                  if (node) markRefs.current.set(item.id, node);
+                  else markRefs.current.delete(item.id);
+                }}
+                tabIndex={0}
+                onMouseEnter={() => onHoverItem(item.id)}
+                onMouseLeave={() => onHoverItem(null)}
+                onFocus={() => onHoverItem(item.id)}
+                onBlur={() => onHoverItem(null)}
+                onClick={() => onSelectItem(item.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectItem(item.id);
+                  }
+                }}
+                className={`cursor-pointer px-1 py-0.5 transition-colors duration-120 ${colorClass} ${ringClass}`}
+              >
+                <span data-source-offset={slice.start}>{slice.text}</span>
+                {num !== undefined ? (
+                  <sup
+                    aria-hidden="true"
+                    className="ml-1 select-none rounded-sm border border-rule bg-sheet px-1 font-mono text-[11px] font-semibold text-ink"
+                  >
+                    {num}
+                  </sup>
+                ) : null}
+              </mark>
             );
-          }
+          })}
+        </div>
 
-          const item = slice.item;
-          const num = itemNumberMap.get(item.id);
-          const colorClass =
-            item.status === ITEM_STATUS.CONFIRMED
-              ? 'bg-confirmed-tint text-confirmed-ink'
-              : 'bg-unclear-tint text-unclear-ink';
-          const ringClass = activeItemId === item.id ? 'ring-2 ring-ink' : '';
-
-          return (
-            <mark
-              key={item.id}
-              ref={(node) => {
-                if (node) markRefs.current.set(item.id, node);
-                else markRefs.current.delete(item.id);
-              }}
-              tabIndex={0}
-              onMouseEnter={() => onHoverItem(item.id)}
-              onMouseLeave={() => onHoverItem(null)}
-              onFocus={() => onHoverItem(item.id)}
-              onBlur={() => onHoverItem(null)}
-              onClick={() => onSelectItem(item.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelectItem(item.id);
-                }
-              }}
-              className={`cursor-pointer transition-colors duration-120 ${colorClass} ${ringClass}`}
-            >
-              <span data-source-offset={slice.start}>{slice.text}</span>
-              {num !== undefined ? (
-                <sup
-                  aria-hidden="true"
-                  className="ml-0.5 select-none font-mono text-[11px] font-medium"
-                >
-                  {num}
-                </sup>
-              ) : null}
-            </mark>
-          );
-        })}
+        <div className="border-t border-rule bg-paper px-4 py-2 text-[13px] text-ink-2">
+          Highlight any phrase above to add it as a confirmed requirement.
+        </div>
       </div>
-
-      <p className="text-[13px] text-ink-2">
-        Select any text above to add it as a confirmed requirement.
-      </p>
 
       {selection ? (
-        <div className="space-y-2 border border-ink bg-sheet p-3">
+        <div className="space-y-2.5 border border-ink bg-sheet p-4">
           <div className="flex items-center justify-between gap-2 text-[13px]">
-            <span className="font-medium text-ink">Add selected text as requirement</span>
+            <span className="font-semibold text-ink">Add selected span as requirement</span>
             <span className="font-mono text-ink-2">
               {selection.start}–{selection.end}
             </span>
           </div>
-          <p className="font-serif text-[14px] italic text-ink-2">“{selection.quoteText}”</p>
+          <p className="border-l-2 border-confirmed-ink pl-3 font-serif text-[15px] italic text-ink-2">
+            “{selection.quoteText}”
+          </p>
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="selection-label-input" className="sr-only">
               Requirement label
@@ -201,14 +205,14 @@ export function SourcePane({
               type="button"
               disabled={adding || !customLabel.trim()}
               onClick={() => void handleAddRequirement()}
-              className="rounded-sm border border-ink bg-ink px-3 py-1.5 text-[13px] font-medium text-sheet transition-colors duration-120 hover:bg-ink-2 disabled:opacity-50"
+              className="rounded-sm border border-ink bg-ink px-3.5 py-1.5 text-[13px] font-medium text-sheet transition-colors duration-120 hover:bg-ink-2 disabled:opacity-50"
             >
               {adding ? 'Adding…' : 'Add as requirement'}
             </button>
             <button
               type="button"
               onClick={() => setSelection(null)}
-              className="rounded-sm border border-rule px-2.5 py-1.5 text-[13px] text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
+              className="rounded-sm border border-rule bg-paper px-3 py-1.5 text-[13px] text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
             >
               Cancel
             </button>

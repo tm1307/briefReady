@@ -18,7 +18,7 @@ export default function AccuracyPage() {
           </Link>
           <Link
             href="/"
-            className="rounded-sm border border-rule bg-sheet px-3 py-1.5 text-[13px] text-ink transition-colors duration-120 hover:border-ink"
+            className="rounded-sm border border-rule bg-sheet px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:border-ink"
           >
             New request
           </Link>
@@ -26,14 +26,17 @@ export default function AccuracyPage() {
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-8 sm:px-6">
-        <div>
+        <div className="space-y-1">
           <h1 className="font-serif text-[28px] font-medium text-ink">Evaluation report</h1>
-          <p className="mt-1 text-[15px] text-ink-2">{report.datasetNote}</p>
-          <p className="mt-1 font-mono text-[13px] text-ink-2">Generated: {report.generatedAt}</p>
+          <p className="text-[15px] text-ink-2">{report.datasetNote}</p>
+          <p className="font-mono text-[13px] text-ink-2">Generated: {report.generatedAt}</p>
         </div>
 
-        <section aria-label="Summary metrics" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="border border-rule bg-sheet p-4">
+        <section
+          aria-label="Summary metrics"
+          className="grid divide-y divide-rule border border-rule bg-sheet sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+        >
+          <div className="p-4">
             <div className="text-[13px] text-ink-2">Confirmed precision</div>
             <div className="mt-1 font-mono text-[22px] font-medium text-ink">
               {formatPct(report.confirmedPrecision)}
@@ -43,7 +46,7 @@ export default function AccuracyPage() {
             </div>
           </div>
 
-          <div className="border border-rule bg-sheet p-4">
+          <div className="p-4">
             <div className="text-[13px] text-ink-2">Unclear recall</div>
             <div className="mt-1 font-mono text-[22px] font-medium text-ink">
               {formatPct(report.unclearRecall)}
@@ -53,7 +56,7 @@ export default function AccuracyPage() {
             </div>
           </div>
 
-          <div className="border border-rule bg-sheet p-4">
+          <div className="p-4">
             <div className="text-[13px] text-ink-2">Missing recall</div>
             <div className="mt-1 font-mono text-[22px] font-medium text-ink">
               {formatPct(report.missingRecall)}
@@ -63,7 +66,7 @@ export default function AccuracyPage() {
             </div>
           </div>
 
-          <div className="border border-rule bg-sheet p-4">
+          <div className="border-l-2 border-confirmed-ink p-4 lg:border-l-0">
             <div className="text-[13px] text-ink-2">Unsupported Confirmed</div>
             <div className="mt-1 font-mono text-[22px] font-medium text-confirmed-ink">
               {report.unsupportedConfirmedCount}
@@ -72,20 +75,23 @@ export default function AccuracyPage() {
           </div>
         </section>
 
-        <section className="space-y-3">
-          <h2 className="text-[17px] font-medium text-ink">Per-request breakdown</h2>
-          <div className="overflow-x-auto border border-rule bg-sheet">
+        <section className="border border-rule bg-sheet">
+          <div className="flex items-center justify-between border-b border-rule bg-paper px-4 py-2.5">
+            <h2 className="text-[15px] font-semibold text-ink">Per-request breakdown</h2>
+            <span className="font-mono text-[13px] text-ink-2">{report.caseCount} cases</span>
+          </div>
+          <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-[14px]">
               <thead>
                 <tr className="border-b border-rule bg-paper text-[13px] text-ink-2">
-                  <th className="px-3 py-2 font-medium">Case</th>
-                  <th className="px-3 py-2 font-medium">Confirmed</th>
-                  <th className="px-3 py-2 font-medium">Unclear</th>
-                  <th className="px-3 py-2 font-medium">Missing</th>
-                  <th className="px-3 py-2 font-medium">Notes / misses</th>
+                  <th className="px-4 py-2.5 font-medium">Case</th>
+                  <th className="px-4 py-2.5 font-medium">Confirmed</th>
+                  <th className="px-4 py-2.5 font-medium">Unclear</th>
+                  <th className="px-4 py-2.5 font-medium">Missing</th>
+                  <th className="px-4 py-2.5 font-medium">Result</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-rule">
                 {report.cases.map((c) => {
                   const notes: string[] = [];
                   if (c.missedConfirmed.length > 0) {
@@ -102,21 +108,30 @@ export default function AccuracyPage() {
                   }
 
                   return (
-                    <tr key={c.id} className="border-b border-rule last:border-b-0">
-                      <td className="px-3 py-2 font-medium text-ink">
-                        <span className="font-mono text-[13px] text-ink-2">{c.id}</span> {c.title}
+                    <tr key={c.id}>
+                      <td className="px-4 py-2.5 font-medium text-ink">
+                        <span className="mr-1.5 font-mono text-[13px] text-ink-2">{c.id}</span>
+                        {c.title}
                       </td>
-                      <td className="px-3 py-2 font-mono text-[13px]">
+                      <td className="px-4 py-2.5 font-mono text-[13px]">
                         {c.confirmedMatched}/{c.confirmedExpected} (pred {c.confirmedPredicted})
                       </td>
-                      <td className="px-3 py-2 font-mono text-[13px]">
+                      <td className="px-4 py-2.5 font-mono text-[13px]">
                         {c.unclearMatched}/{c.unclearExpected}
                       </td>
-                      <td className="px-3 py-2 font-mono text-[13px]">
+                      <td className="px-4 py-2.5 font-mono text-[13px]">
                         {c.missingMatched}/{c.missingExpected}
                       </td>
-                      <td className="px-3 py-2 text-[13px] text-ink-2">
-                        {notes.length === 0 ? 'Exact match' : notes.join(' · ')}
+                      <td className="px-4 py-2.5 text-[13px]">
+                        {notes.length === 0 ? (
+                          <span className="rounded-sm bg-confirmed-tint px-2 py-0.5 font-medium text-confirmed-ink">
+                            Exact match
+                          </span>
+                        ) : (
+                          <span className="rounded-sm bg-unclear-tint px-2 py-0.5 text-unclear-ink">
+                            {notes.join(' · ')}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );

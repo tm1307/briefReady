@@ -17,6 +17,12 @@ interface ReviewItemRowProps {
   ) => Promise<void>;
 }
 
+const ACCENT_BY_STATUS: Readonly<Record<ItemStatus, string>> = {
+  [ITEM_STATUS.CONFIRMED]: 'border-l-2 border-confirmed-ink',
+  [ITEM_STATUS.UNCLEAR]: 'border-l-2 border-unclear-ink',
+  [ITEM_STATUS.MISSING]: 'border-l-2 border-dashed border-missing-ink',
+};
+
 export function ReviewItemRow({
   item,
   number,
@@ -43,8 +49,7 @@ export function ReviewItemRow({
   }
 
   const isMissing = item.status === ITEM_STATUS.MISSING;
-  const borderClass = isMissing ? 'border-dashed border-rule' : 'border-rule';
-  const activeClass = isActive ? 'border-ink bg-paper' : 'bg-sheet';
+  const activeBg = isActive ? 'bg-paper' : 'bg-sheet';
 
   return (
     <li
@@ -55,18 +60,70 @@ export function ReviewItemRow({
       onMouseLeave={() => {
         if (!isMissing) onHoverItem(null);
       }}
-      className={`border ${borderClass} ${activeClass} p-3 transition-colors duration-120`}
+      className={`${ACCENT_BY_STATUS[item.status]} ${activeBg} px-4 py-3.5 transition-colors duration-120`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {number !== undefined ? (
-            <span className="font-mono text-[13px] font-medium text-ink-2">#{number}</span>
-          ) : null}
-          <StatusGlyph status={item.status} />
-          <span className="text-[13px] text-ink-2">{item.dimension}</span>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {number !== undefined ? (
+              <span className="rounded-sm border border-rule bg-paper px-1.5 py-0.5 font-mono text-[12px] font-medium text-ink">
+                #{number}
+              </span>
+            ) : null}
+            <StatusGlyph status={item.status} />
+            <span className="rounded-sm border border-rule bg-paper px-1.5 py-0.5 text-[12px] text-ink-2">
+              {item.dimension}
+            </span>
+          </div>
+
+          {editing ? (
+            <div className="flex items-center gap-2">
+              <label htmlFor={`edit-label-${item.id}`} className="sr-only">
+                Item label
+              </label>
+              <input
+                id={`edit-label-${item.id}`}
+                type="text"
+                autoFocus
+                value={draftLabel}
+                onChange={(e) => setDraftLabel(e.target.value)}
+                onBlur={commitLabel}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitLabel();
+                  if (e.key === 'Escape') {
+                    setDraftLabel(item.label);
+                    setEditing(false);
+                  }
+                }}
+                className="w-full rounded-sm border border-ink bg-paper px-2.5 py-1 text-[15px] text-ink"
+              />
+            </div>
+          ) : (
+            <div className="text-[15px] font-medium leading-snug text-ink">{item.label}</div>
+          )}
+
+          {item.quoteText !== null && item.quoteStart !== null && item.quoteEnd !== null ? (
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-rule pl-2.5">
+              <span className="font-serif text-[15px] italic text-ink-2">“{item.quoteText}”</span>
+              <span className="font-mono text-[12px] text-ink-2">
+                {item.quoteStart}–{item.quoteEnd}
+              </span>
+            </div>
+          ) : (
+            <p className="text-[13px] text-ink-2">
+              No quote in request — highlight text on the left to confirm.
+            </p>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-[13px]">
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="rounded-sm border border-rule bg-paper px-2 py-1 text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
+          >
+            Edit
+          </button>
           {!isMissing ? (
             <button
               type="button"
@@ -78,7 +135,7 @@ export function ReviewItemRow({
                       : ITEM_STATUS.CONFIRMED,
                 })
               }
-              className="rounded-sm border border-rule px-2 py-0.5 text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
+              className="rounded-sm border border-rule bg-paper px-2 py-1 text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
             >
               {item.status === ITEM_STATUS.CONFIRMED ? 'Mark unclear' : 'Mark confirmed'}
             </button>
@@ -86,79 +143,24 @@ export function ReviewItemRow({
           <button
             type="button"
             onClick={() => void onUpdateItem(item.id, { dismissed: true })}
-            className="rounded-sm border border-rule px-2 py-0.5 text-ink-2 transition-colors duration-120 hover:border-missing-ink hover:text-missing-ink"
+            className="rounded-sm border border-rule bg-paper px-2 py-1 text-ink-2 transition-colors duration-120 hover:border-missing-ink hover:text-missing-ink"
           >
             Remove
           </button>
         </div>
       </div>
 
-      <div className="mt-2">
-        {editing ? (
-          <div className="flex items-center gap-2">
-            <label htmlFor={`edit-label-${item.id}`} className="sr-only">
-              Item label
-            </label>
-            <input
-              id={`edit-label-${item.id}`}
-              type="text"
-              autoFocus
-              value={draftLabel}
-              onChange={(e) => setDraftLabel(e.target.value)}
-              onBlur={commitLabel}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') commitLabel();
-                if (e.key === 'Escape') {
-                  setDraftLabel(item.label);
-                  setEditing(false);
-                }
-              }}
-              className="w-full rounded-sm border border-ink bg-paper px-2 py-1 text-[15px] text-ink"
-            />
-          </div>
-        ) : (
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[15px] font-medium text-ink">{item.label}</span>
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="shrink-0 text-[13px] text-ink-2 underline decoration-rule underline-offset-2 hover:text-ink"
-            >
-              Edit
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2 text-[14px]">
-        {item.quoteText !== null && item.quoteStart !== null && item.quoteEnd !== null ? (
-          <>
-            <span className="font-serif italic text-ink-2">“{item.quoteText}”</span>
-            <span className="font-mono text-[13px] text-ink-2">
-              {item.quoteStart}–{item.quoteEnd}
-            </span>
-          </>
-        ) : (
-          <span className="text-[13px] text-ink-2">
-            No quote in request — select text in source to confirm.
+      <details className="mt-2.5 text-[13px] text-ink-2">
+        <summary className="cursor-pointer select-none hover:text-ink">Verifier details</summary>
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-1.5">
+          <span className="font-mono text-[12px]">
+            {item.verification.verified
+              ? item.verification.reason
+              : `rejected: ${item.verification.reason}`}
           </span>
-        )}
-      </div>
-
-      <details className="mt-2 text-[13px] text-ink-2">
-        <summary className="cursor-pointer select-none hover:text-ink">Details</summary>
-        <div className="mt-1.5 space-y-0.5 border-t border-rule pt-1.5">
-          <div>
-            Verifier:{' '}
-            <span className="font-mono">
-              {item.verification.verified
-                ? item.verification.reason
-                : `rejected: ${item.verification.reason}`}
-            </span>
-          </div>
-          <div>
-            Category: {item.category} · Origin: {item.origin}
-          </div>
+          <span className="text-[12px]">
+            {item.category} · {item.origin}
+          </span>
         </div>
       </details>
     </li>

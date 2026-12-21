@@ -51,15 +51,15 @@ export function ReviewTab({
   const missing = activeItems.filter((i) => i.status === ITEM_STATUS.MISSING);
 
   const renderGroup = (title: string, groupItems: readonly HydratedItem[], emptyText: string) => (
-    <section className="space-y-2">
-      <div className="flex items-baseline justify-between border-b border-rule pb-1">
-        <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+    <section className="border border-rule bg-sheet">
+      <div className="flex items-center justify-between border-b border-rule bg-paper px-4 py-2.5">
+        <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink">{title}</h3>
         <span className="font-mono text-[13px] text-ink-2">{groupItems.length}</span>
       </div>
       {groupItems.length === 0 ? (
-        <p className="text-[14px] text-ink-2">{emptyText}</p>
+        <p className="px-4 py-3 text-[14px] text-ink-2">{emptyText}</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-rule">
           {groupItems.map((item) => (
             <ReviewItemRow
               key={item.id}
@@ -77,11 +77,11 @@ export function ReviewTab({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {confirmed.length === 0 && unclear.length === 0 ? (
-        <div className="border border-rule bg-sheet p-3 text-[14px] text-ink-2">
+        <div className="border border-rule bg-sheet p-4 text-[14px] text-ink-2">
           Nothing specific was detected in this message. Review the missing decisions below or
-          select text in the request to add a requirement.
+          highlight text in the request to add a requirement.
         </div>
       ) : null}
 
@@ -107,17 +107,17 @@ export function ReviewTab({
             {showDismissed ? 'Hide removed items' : `Show removed items (${dismissedItems.length})`}
           </button>
           {showDismissed ? (
-            <ul className="mt-2 space-y-2">
+            <ul className="mt-2 divide-y divide-rule border border-rule bg-sheet">
               {dismissedItems.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-2 border border-rule bg-paper px-3 py-2 text-[14px] text-ink-2"
+                  className="flex items-center justify-between gap-2 px-4 py-2.5 text-[14px] text-ink-2"
                 >
                   <span>{item.label}</span>
                   <button
                     type="button"
                     onClick={() => void onUpdateItem(item.id, { dismissed: false })}
-                    className="rounded-sm border border-rule bg-sheet px-2 py-0.5 text-[13px] text-ink hover:border-ink"
+                    className="rounded-sm border border-rule bg-paper px-2.5 py-1 text-[13px] text-ink hover:border-ink"
                   >
                     Restore
                   </button>

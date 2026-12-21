@@ -35,7 +35,7 @@ function EditableConfirmedRow({
   }
 
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule py-1.5 last:border-b-0">
+    <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
       <div className="min-w-0 flex-1">
         {editing ? (
           <input
@@ -59,7 +59,7 @@ function EditableConfirmedRow({
             type="button"
             onClick={() => setEditing(true)}
             title="Click to edit"
-            className="text-left text-[15px] text-ink hover:underline"
+            className="text-left text-[15px] font-medium text-ink underline-offset-4 hover:underline"
           >
             {item.label}
           </button>
@@ -110,15 +110,15 @@ export function BriefTab({ brief, onUpdateItem }: BriefTabProps) {
     URL.revokeObjectURL(url);
   }
 
-  const renderConfirmedSection = (title: string, sectionItems: readonly HydratedItem[]) => (
+  const renderSection = (title: string, sectionItems: readonly HydratedItem[]) => (
     <section className="space-y-1.5">
-      <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink-2">{title}</h3>
+      <h4 className="text-[12px] font-semibold uppercase tracking-wider text-ink-2">{title}</h4>
       {sectionItems.length === 0 ? (
         <p className="border border-dashed border-rule bg-paper px-3 py-2 text-[14px] text-ink-2">
           To be confirmed
         </p>
       ) : (
-        <ul className="border border-rule bg-sheet px-3 py-1">
+        <ul className="divide-y divide-rule border-t border-rule">
           {sectionItems.map((item) => (
             <EditableConfirmedRow
               key={item.id}
@@ -132,72 +132,129 @@ export function BriefTab({ brief, onUpdateItem }: BriefTabProps) {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void copyText('brief', formatBriefMarkdown(brief))}
-          className="rounded-sm border border-ink bg-ink px-3 py-1.5 text-[14px] font-medium text-sheet transition-colors duration-120 hover:bg-ink-2"
-        >
-          {copiedKey === 'brief' ? 'Copied brief' : 'Copy brief'}
-        </button>
-        <button
-          type="button"
-          onClick={() => void copyText('checklist', formatChecklistText(brief))}
-          className="rounded-sm border border-rule bg-sheet px-3 py-1.5 text-[14px] text-ink transition-colors duration-120 hover:border-ink"
-        >
-          {copiedKey === 'checklist' ? 'Copied checklist' : 'Copy checklist'}
-        </button>
-        <button
-          type="button"
-          onClick={downloadMarkdown}
-          className="rounded-sm border border-rule bg-sheet px-3 py-1.5 text-[14px] text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
-        >
-          Download .md
-        </button>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void copyText('brief', formatBriefMarkdown(brief))}
+            className="rounded-sm border border-ink bg-ink px-3.5 py-1.5 text-[14px] font-medium text-sheet transition-colors duration-120 hover:bg-ink-2"
+          >
+            {copiedKey === 'brief' ? 'Copied brief' : 'Copy brief'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void copyText('checklist', formatChecklistText(brief))}
+            className="rounded-sm border border-rule bg-sheet px-3.5 py-1.5 text-[14px] text-ink transition-colors duration-120 hover:border-ink"
+          >
+            {copiedKey === 'checklist' ? 'Copied checklist' : 'Copy checklist'}
+          </button>
+          <button
+            type="button"
+            onClick={downloadMarkdown}
+            className="rounded-sm border border-rule bg-sheet px-3.5 py-1.5 text-[14px] text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
+          >
+            Download .md
+          </button>
+        </div>
+        <span className="text-[13px] text-ink-2">Click any confirmed line to edit</span>
       </div>
 
-      {renderConfirmedSection('Deliverables', deliverables)}
-      {renderConfirmedSection('Requirements', requirements)}
-      {renderConfirmedSection('Constraints', constraints)}
-      {renderConfirmedSection('Responsibilities', responsibilities)}
+      <article className="border border-rule bg-sheet">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule bg-paper px-5 py-3.5">
+          <h3 className="font-serif text-[22px] font-medium text-ink">Project Brief</h3>
+          <span className="text-[13px] text-ink-2">
+            Verified statements only · v{brief.versionCount}
+          </span>
+        </div>
 
-      <section className="space-y-1.5">
-        <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink-2">
-          To be confirmed
-        </h3>
-        {brief.compiled.toBeConfirmed.length === 0 ? (
-          <p className="text-[14px] text-ink-2">No unresolved items.</p>
-        ) : (
-          <ul className="border border-dashed border-rule bg-sheet px-3 py-1">
-            {brief.compiled.toBeConfirmed.map((entry, index) => (
-              <li
-                key={`${entry.dimension}-${index}`}
-                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule py-1.5 text-[14px] last:border-b-0"
-              >
-                <span className="text-ink">{entry.text}</span>
-                {entry.quoteText ? (
-                  <span className="font-serif italic text-ink-2">“{entry.quoteText}”</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <div className="grid divide-y divide-rule border-b border-rule sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="p-5">{renderSection('Deliverables', deliverables)}</div>
+          <div className="p-5">{renderSection('Constraints', constraints)}</div>
+        </div>
 
-      <section className="space-y-1.5">
-        <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink-2">
-          Deliverables & requirements checklist
-        </h3>
-        <ul className="border border-rule bg-sheet px-3 py-2 text-[14px]">
+        <div className="grid divide-y divide-rule border-b border-rule sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="p-5">{renderSection('Requirements', requirements)}</div>
+          <div className="p-5">{renderSection('Responsibilities', responsibilities)}</div>
+        </div>
+
+        <div className="bg-paper p-5">
+          <div className="mb-2 flex items-baseline justify-between gap-2">
+            <h4 className="text-[12px] font-semibold uppercase tracking-wider text-missing-ink">
+              To be confirmed
+            </h4>
+            <span className="font-mono text-[12px] text-ink-2">
+              {brief.compiled.toBeConfirmed.length} open
+            </span>
+          </div>
+          {brief.compiled.toBeConfirmed.length === 0 ? (
+            <p className="text-[14px] text-ink-2">No unresolved items.</p>
+          ) : (
+            <ul className="divide-y divide-rule border border-dashed border-rule bg-sheet px-4">
+              {brief.compiled.toBeConfirmed.map((entry, index) => {
+                const cleanTitle = entry.text.replace(/\s*—\s*To be confirmed$/, '');
+                const badgeClass =
+                  entry.status === ITEM_STATUS.UNCLEAR
+                    ? 'bg-unclear-tint text-unclear-ink'
+                    : 'bg-missing-tint text-missing-ink';
+
+                return (
+                  <li
+                    key={`${entry.dimension}-${index}`}
+                    className="flex flex-wrap items-center justify-between gap-2 py-2 text-[14px]"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-sm px-1.5 py-0.5 text-[12px] font-medium ${badgeClass}`}
+                      >
+                        To be confirmed
+                      </span>
+                      <span className="text-ink">{cleanTitle}</span>
+                    </div>
+                    {entry.quoteText ? (
+                      <span className="font-serif italic text-ink-2">“{entry.quoteText}”</span>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </article>
+
+      <section className="border border-rule bg-sheet">
+        <div className="flex items-center justify-between border-b border-rule bg-paper px-5 py-2.5">
+          <h4 className="text-[13px] font-semibold uppercase tracking-wide text-ink">
+            Deliverables & requirements checklist
+          </h4>
+          <span className="font-mono text-[13px] text-ink-2">
+            {brief.compiled.checklist.filter((r) => r.status === 'confirmed').length} /{' '}
+            {brief.compiled.checklist.length} confirmed
+          </span>
+        </div>
+        <ul className="divide-y divide-rule px-5 text-[14px]">
           {brief.compiled.checklist.map((row, idx) => (
-            <li key={`${row.label}-${idx}`} className="flex items-baseline gap-2 py-1">
-              <span className="font-mono text-[13px] text-ink-2">
-                {row.status === 'confirmed' ? '[x]' : '[ ]'}
-              </span>
-              <span className={row.status === 'confirmed' ? 'text-ink' : 'text-ink-2'}>
-                {row.label}
-              </span>
+            <li
+              key={`${row.label}-${idx}`}
+              className="flex items-baseline justify-between gap-3 py-2"
+            >
+              <div className="flex items-baseline gap-2.5">
+                <span
+                  className={`font-mono text-[13px] ${
+                    row.status === 'confirmed' ? 'font-medium text-confirmed-ink' : 'text-ink-2'
+                  }`}
+                >
+                  {row.status === 'confirmed' ? '[x]' : '[ ]'}
+                </span>
+                <span
+                  className={row.status === 'confirmed' ? 'font-medium text-ink' : 'text-ink-2'}
+                >
+                  {row.label}
+                </span>
+              </div>
+              {row.quoteText ? (
+                <span className="font-serif italic text-ink-2">“{row.quoteText}”</span>
+              ) : null}
             </li>
           ))}
         </ul>

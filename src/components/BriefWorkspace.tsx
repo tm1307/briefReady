@@ -34,6 +34,15 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
 
   const primarySource = brief.sources[0];
 
+  const counts = useMemo(() => {
+    const active = brief.items.filter((i) => !i.dismissed);
+    return {
+      confirmed: active.filter((i) => i.status === ITEM_STATUS.CONFIRMED).length,
+      unclear: active.filter((i) => i.status === ITEM_STATUS.UNCLEAR).length,
+      missing: active.filter((i) => i.status === ITEM_STATUS.MISSING).length,
+    };
+  }, [brief.items]);
+
   const itemNumberMap = useMemo(() => {
     const map = new Map<string, number>();
     let n = 1;
@@ -152,17 +161,19 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
   }
 
   const activeRightTab = mobilePane === 'source' ? rightTab : mobilePane;
+  const activeItemCount = counts.confirmed + counts.unclear + counts.missing;
 
   return (
     <>
       <WorkspaceHeader
+        counts={counts}
         versionCount={brief.versionCount}
         saveState={saveState}
         deleting={deleting}
         onDelete={handleDelete}
       />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         {errorBanner ? (
           <div
             role="alert"
@@ -180,16 +191,16 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
         ) : null}
 
         <div
-          className="mb-4 flex border-b border-rule lg:hidden"
+          className="mb-5 flex border-b border-rule lg:hidden"
           role="tablist"
           aria-label="Workspace sections"
         >
           {(
             [
               { id: 'source', label: 'Source' },
-              { id: 'review', label: 'Review' },
+              { id: 'review', label: `Review (${activeItemCount})` },
               { id: 'brief', label: 'Brief' },
-              { id: 'questions', label: 'Questions' },
+              { id: 'questions', label: `Questions (${brief.questions.length})` },
             ] as const
           ).map((tab) => {
             const selected = mobilePane === tab.id;
@@ -203,7 +214,7 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
                   setMobilePane(tab.id);
                   if (tab.id !== 'source') setRightTab(tab.id);
                 }}
-                className={`border-b-2 px-3 py-2 text-[14px] font-medium transition-colors duration-120 ${
+                className={`border-b-2 px-3 py-2.5 text-[14px] font-medium transition-colors duration-120 ${
                   selected ? 'border-ink text-ink' : 'border-transparent text-ink-2 hover:text-ink'
                 }`}
               >
@@ -240,9 +251,9 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
             >
               {(
                 [
-                  { id: 'review', label: 'Review' },
+                  { id: 'review', label: `Review (${activeItemCount})` },
                   { id: 'brief', label: 'Brief' },
-                  { id: 'questions', label: 'Questions' },
+                  { id: 'questions', label: `Questions (${brief.questions.length})` },
                 ] as const
               ).map((tab) => {
                 const selected = activeRightTab === tab.id;
@@ -256,7 +267,7 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
                       setRightTab(tab.id);
                       setMobilePane(tab.id);
                     }}
-                    className={`border-b-2 px-4 py-2 text-[15px] font-medium transition-colors duration-120 ${
+                    className={`border-b-2 px-4 py-2.5 text-[15px] font-medium transition-colors duration-120 ${
                       selected
                         ? 'border-ink text-ink'
                         : 'border-transparent text-ink-2 hover:text-ink'
@@ -287,7 +298,7 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
       </main>
 
       <footer className="border-t border-rule bg-paper">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-ink-2 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-ink-2 sm:px-6">
           <span>Anyone with this link can open this draft.</span>
           <Link
             href="/accuracy"
