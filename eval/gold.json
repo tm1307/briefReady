@@ -81,6 +81,7 @@
     "text": "Can you design a sleek logo and a 3-page landing page for our analytics tool? Similar to Linear. Not sure about the colors yet, maybe dark mode.",
     "expectedConfirmed": [
       { "quoteText": "logo", "category": "deliverable" },
+      { "quoteText": "3-page", "category": "quantity" },
       { "quoteText": "landing page", "category": "deliverable" },
       { "quoteText": "dark mode", "category": "feature" }
     ],
@@ -91,7 +92,6 @@
       { "quoteText": "maybe", "dimension": "scope" }
     ],
     "expectedMissingSlots": [
-      "slot:scope_size",
       "slot:content_owner",
       "slot:deadline",
       "slot:budget",
@@ -376,6 +376,49 @@
       "slot:content_owner",
       "slot:deadline",
       "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g17",
+    "title": "Hinglish request (known failure)",
+    "text": "Bhai ek logo bana do jaldi, professional lagna chahiye",
+    "expectedConfirmed": [{ "quoteText": "logo", "category": "deliverable" }],
+    "expectedUnclear": [
+      { "quoteText": "jaldi", "dimension": "timeline" },
+      { "quoteText": "professional", "dimension": "style" }
+    ],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:key_features",
+      "slot:content_owner",
+      "slot:deadline",
+      "slot:budget",
+      "slot:target_audience",
+      "slot:brand_style",
+      "slot:revisions",
+      "slot:approver",
+      "slot:definition_of_done"
+    ]
+  },
+  {
+    "id": "g18",
+    "title": "Colloquial budget & EOD deadline (known failure)",
+    "text": "Need a booking website for dental patients, budget capped at fifteen grand, launch by EOD.",
+    "expectedConfirmed": [
+      { "quoteText": "website", "category": "deliverable" },
+      { "quoteText": "booking", "category": "feature" },
+      { "quoteText": "fifteen grand", "category": "budget" },
+      { "quoteText": "by EOD", "category": "deadline" }
+    ],
+    "expectedUnclear": [],
+    "expectedMissingSlots": [
+      "slot:scope_size",
+      "slot:content_owner",
       "slot:target_audience",
       "slot:brand_style",
       "slot:revisions",

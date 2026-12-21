@@ -25,9 +25,14 @@ function main() {
     `Unclear recall:      ${pct(report.unclearRecall)} (${report.totals.unclearMatched}/${report.totals.unclearExpected})\n`,
   );
   process.stdout.write(
+    `Missing precision:   ${pct(report.missingPrecision)} (${report.totals.missingMatched}/${report.totals.missingPredicted})\n`,
+  );
+  process.stdout.write(
     `Missing recall:      ${pct(report.missingRecall)} (${report.totals.missingMatched}/${report.totals.missingExpected})\n`,
   );
-  process.stdout.write(`Unsupported Confirmed items: ${report.unsupportedConfirmedCount}\n\n`);
+  process.stdout.write(
+    `Confirmed items with a quote not in the text: ${report.mismatchedQuoteCount}\n\n`,
+  );
 
   for (const c of report.cases) {
     const issues: string[] = [];
@@ -37,6 +42,9 @@ function main() {
     if (c.missedUnclear.length > 0) issues.push(`missedUnclear=[${c.missedUnclear.join(', ')}]`);
     if (c.missedMissingSlots.length > 0) {
       issues.push(`missedMissing=[${c.missedMissingSlots.join(', ')}]`);
+    }
+    if (c.extraMissingSlots.length > 0) {
+      issues.push(`extraMissing=[${c.extraMissingSlots.join(', ')}]`);
     }
     const status = issues.length === 0 ? 'PASS' : `DIFF ${issues.join(' | ')}`;
     process.stdout.write(`${c.id} (${c.title}): ${status}\n`);

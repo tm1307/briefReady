@@ -1,20 +1,22 @@
 {
-  "generatedAt": "2026-12-20T23:06:05.687Z",
-  "datasetNote": "16 hand-labelled requests written by the team for Round 2 evaluation (not collected from live users).",
-  "caseCount": 16,
-  "confirmedPrecision": 0.984375,
-  "confirmedRecall": 1,
-  "unclearRecall": 0.967741935483871,
+  "generatedAt": "2026-12-21T14:20:28.213Z",
+  "datasetNote": "18 hand-labelled requests written by the team for Round 2 evaluation (not collected from live users). Includes known failure cases.",
+  "caseCount": 18,
+  "confirmedPrecision": 0.9852941176470589,
+  "confirmedRecall": 0.9710144927536232,
+  "unclearRecall": 0.9393939393939394,
+  "missingPrecision": 0.9863945578231292,
   "missingRecall": 1,
-  "unsupportedConfirmedCount": 0,
+  "mismatchedQuoteCount": 0,
   "totals": {
-    "confirmedMatched": 63,
-    "confirmedPredicted": 64,
-    "confirmedExpected": 63,
-    "unclearMatched": 30,
-    "unclearExpected": 31,
-    "missingMatched": 129,
-    "missingExpected": 129
+    "confirmedMatched": 67,
+    "confirmedPredicted": 68,
+    "confirmedExpected": 69,
+    "unclearMatched": 31,
+    "unclearExpected": 33,
+    "missingMatched": 145,
+    "missingPredicted": 147,
+    "missingExpected": 145
   },
   "cases": [
     {
@@ -26,12 +28,14 @@
       "unclearMatched": 2,
       "unclearExpected": 2,
       "missingMatched": 10,
+      "missingPredicted": 10,
       "missingExpected": 10,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g02",
@@ -42,12 +46,14 @@
       "unclearMatched": 5,
       "unclearExpected": 5,
       "missingMatched": 7,
+      "missingPredicted": 7,
       "missingExpected": 7,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g03",
@@ -58,28 +64,32 @@
       "unclearMatched": 2,
       "unclearExpected": 2,
       "missingMatched": 6,
+      "missingPredicted": 6,
       "missingExpected": 6,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g04",
       "title": "SaaS logo and landing page",
-      "confirmedMatched": 3,
-      "confirmedExpected": 3,
-      "confirmedPredicted": 4,
+      "confirmedMatched": 4,
+      "confirmedExpected": 4,
+      "confirmedPredicted": 5,
       "unclearMatched": 3,
       "unclearExpected": 4,
-      "missingMatched": 9,
-      "missingExpected": 9,
-      "unsupportedConfirmed": 0,
+      "missingMatched": 8,
+      "missingPredicted": 8,
+      "missingExpected": 8,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": ["analytics"],
       "missedUnclear": ["maybe"],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g05",
@@ -90,12 +100,14 @@
       "unclearMatched": 0,
       "unclearExpected": 0,
       "missingMatched": 10,
+      "missingPredicted": 10,
       "missingExpected": 10,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g06",
@@ -106,12 +118,14 @@
       "unclearMatched": 0,
       "unclearExpected": 0,
       "missingMatched": 6,
+      "missingPredicted": 6,
       "missingExpected": 6,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g07",
@@ -122,12 +136,14 @@
       "unclearMatched": 1,
       "unclearExpected": 1,
       "missingMatched": 7,
+      "missingPredicted": 7,
       "missingExpected": 7,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g08",
@@ -138,12 +154,14 @@
       "unclearMatched": 3,
       "unclearExpected": 3,
       "missingMatched": 8,
+      "missingPredicted": 8,
       "missingExpected": 8,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g09",
@@ -154,12 +172,14 @@
       "unclearMatched": 0,
       "unclearExpected": 0,
       "missingMatched": 7,
+      "missingPredicted": 7,
       "missingExpected": 7,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g10",
@@ -170,12 +190,14 @@
       "unclearMatched": 0,
       "unclearExpected": 0,
       "missingMatched": 7,
+      "missingPredicted": 7,
       "missingExpected": 7,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g11",
@@ -186,12 +208,14 @@
       "unclearMatched": 5,
       "unclearExpected": 5,
       "missingMatched": 10,
+      "missingPredicted": 10,
       "missingExpected": 10,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g12",
@@ -202,12 +226,14 @@
       "unclearMatched": 0,
       "unclearExpected": 0,
       "missingMatched": 7,
+      "missingPredicted": 7,
       "missingExpected": 7,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g13",
@@ -218,12 +244,14 @@
       "unclearMatched": 3,
       "unclearExpected": 3,
       "missingMatched": 8,
+      "missingPredicted": 8,
       "missingExpected": 8,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g14",
@@ -234,12 +262,14 @@
       "unclearMatched": 2,
       "unclearExpected": 2,
       "missingMatched": 7,
+      "missingPredicted": 7,
       "missingExpected": 7,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g15",
@@ -250,12 +280,14 @@
       "unclearMatched": 4,
       "unclearExpected": 4,
       "missingMatched": 9,
+      "missingPredicted": 9,
       "missingExpected": 9,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
     },
     {
       "id": "g16",
@@ -266,12 +298,50 @@
       "unclearMatched": 0,
       "unclearExpected": 0,
       "missingMatched": 11,
+      "missingPredicted": 11,
       "missingExpected": 11,
-      "unsupportedConfirmed": 0,
+      "mismatchedQuoteCount": 0,
       "missedConfirmed": [],
       "extraConfirmed": [],
       "missedUnclear": [],
-      "missedMissingSlots": []
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
+    },
+    {
+      "id": "g17",
+      "title": "Hinglish request (known failure)",
+      "confirmedMatched": 1,
+      "confirmedExpected": 1,
+      "confirmedPredicted": 1,
+      "unclearMatched": 1,
+      "unclearExpected": 2,
+      "missingMatched": 10,
+      "missingPredicted": 10,
+      "missingExpected": 10,
+      "mismatchedQuoteCount": 0,
+      "missedConfirmed": [],
+      "extraConfirmed": [],
+      "missedUnclear": ["jaldi"],
+      "missedMissingSlots": [],
+      "extraMissingSlots": []
+    },
+    {
+      "id": "g18",
+      "title": "Colloquial budget & EOD deadline (known failure)",
+      "confirmedMatched": 2,
+      "confirmedExpected": 4,
+      "confirmedPredicted": 2,
+      "unclearMatched": 0,
+      "unclearExpected": 0,
+      "missingMatched": 7,
+      "missingPredicted": 9,
+      "missingExpected": 7,
+      "mismatchedQuoteCount": 0,
+      "missedConfirmed": ["fifteen grand", "by EOD"],
+      "extraConfirmed": [],
+      "missedUnclear": [],
+      "missedMissingSlots": [],
+      "extraMissingSlots": ["slot:deadline", "slot:budget"]
     }
   ]
 }

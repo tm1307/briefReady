@@ -34,7 +34,7 @@ export default function AccuracyPage() {
 
         <section
           aria-label="Summary metrics"
-          className="grid divide-y divide-rule border border-rule bg-sheet sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+          className="grid divide-y divide-rule border border-rule bg-sheet sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-5"
         >
           <div className="p-4">
             <div className="text-[13px] text-ink-2">Confirmed precision</div>
@@ -57,6 +57,16 @@ export default function AccuracyPage() {
           </div>
 
           <div className="p-4">
+            <div className="text-[13px] text-ink-2">Missing precision</div>
+            <div className="mt-1 font-mono text-[22px] font-medium text-ink">
+              {formatPct(report.missingPrecision)}
+            </div>
+            <div className="font-mono text-[13px] text-ink-2">
+              {report.totals.missingMatched} / {report.totals.missingPredicted}
+            </div>
+          </div>
+
+          <div className="p-4">
             <div className="text-[13px] text-ink-2">Missing recall</div>
             <div className="mt-1 font-mono text-[22px] font-medium text-ink">
               {formatPct(report.missingRecall)}
@@ -67,11 +77,11 @@ export default function AccuracyPage() {
           </div>
 
           <div className="border-l-2 border-confirmed-ink p-4 lg:border-l-0">
-            <div className="text-[13px] text-ink-2">Unsupported Confirmed</div>
+            <div className="text-[13px] text-ink-2">Quotes not in text</div>
             <div className="mt-1 font-mono text-[22px] font-medium text-confirmed-ink">
-              {report.unsupportedConfirmedCount}
+              {report.mismatchedQuoteCount}
             </div>
-            <div className="text-[13px] text-ink-2">Span verifier invariant</div>
+            <div className="text-[13px] text-ink-2">Span verifier guarantee</div>
           </div>
         </section>
 
@@ -103,6 +113,9 @@ export default function AccuracyPage() {
                   if (c.missedUnclear.length > 0) {
                     notes.push(`Missed unclear: ${c.missedUnclear.join(', ')}`);
                   }
+                  if (c.extraMissingSlots.length > 0) {
+                    notes.push(`False-missing slots: ${c.extraMissingSlots.join(', ')}`);
+                  }
                   if (c.missedMissingSlots.length > 0) {
                     notes.push(`Missed slots: ${c.missedMissingSlots.join(', ')}`);
                   }
@@ -120,7 +133,7 @@ export default function AccuracyPage() {
                         {c.unclearMatched}/{c.unclearExpected}
                       </td>
                       <td className="px-4 py-2.5 font-mono text-[13px]">
-                        {c.missingMatched}/{c.missingExpected}
+                        {c.missingMatched}/{c.missingExpected} (pred {c.missingPredicted})
                       </td>
                       <td className="px-4 py-2.5 text-[13px]">
                         {notes.length === 0 ? (

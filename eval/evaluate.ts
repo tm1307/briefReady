@@ -28,12 +28,14 @@ export interface CaseEvalSummary {
   unclearMatched: number;
   unclearExpected: number;
   missingMatched: number;
+  missingPredicted: number;
   missingExpected: number;
-  unsupportedConfirmed: number;
+  mismatchedQuoteCount: number;
   missedConfirmed: string[];
   extraConfirmed: string[];
   missedUnclear: string[];
   missedMissingSlots: string[];
+  extraMissingSlots: string[];
 }
 
 export interface EvalReport {
@@ -43,8 +45,9 @@ export interface EvalReport {
   confirmedPrecision: number;
   confirmedRecall: number;
   unclearRecall: number;
+  missingPrecision: number;
   missingRecall: number;
-  unsupportedConfirmedCount: number;
+  mismatchedQuoteCount: number;
   totals: {
     confirmedMatched: number;
     confirmedPredicted: number;
@@ -52,6 +55,7 @@ export interface EvalReport {
     unclearMatched: number;
     unclearExpected: number;
     missingMatched: number;
+    missingPredicted: number;
     missingExpected: number;
   };
   cases: CaseEvalSummary[];
@@ -68,8 +72,9 @@ export function evaluateGoldSet(goldCases: readonly GoldCase[]): EvalReport {
   let unclearMatched = 0;
   let unclearExpected = 0;
   let missingMatched = 0;
+  let missingPredicted = 0;
   let missingExpected = 0;
-  let unsupportedConfirmedCount = 0;
+  let mismatchedQuoteCount = 0;
 
   const cases: CaseEvalSummary[] = [];
 
@@ -78,17 +83,18 @@ export function evaluateGoldSet(goldCases: readonly GoldCase[]): EvalReport {
     const predConfirmed = out.verified.filter((v) => v.status === ITEM_STATUS.CONFIRMED);
     const predUnclear = out.verified.filter((v) => v.status === ITEM_STATUS.UNCLEAR);
     const predMissingSlots = new Set(out.missing.map((m) => m.slotId));
+    const expectedMissingSet = new Set(testCase.expectedMissingSlots);
 
-    let caseUnsupported = 0;
+    let caseMismatchedQuotes = 0;
     for (const item of predConfirmed) {
       if (
         item.quoteText.length === 0 ||
         testCase.text.slice(item.quoteStart, item.quoteEnd) !== item.quoteText
       ) {
-        caseUnsupported += 1;
+        caseMismatchedQuotes += 1;
       }
     }
-    unsupportedConfirmedCount += caseUnsupported;
+    mismatchedQuoteCount += caseMismatchedQuotes;
 
     const matchedPredIdx = new Set<number>();
     const missedConfirmed: string[] = [];
@@ -138,12 +144,20 @@ export function evaluateGoldSet(goldCases: readonly GoldCase[]): EvalReport {
       }
     }
 
+    const extraMissingSlots: string[] = [];
+    for (const slotId of predMissingSlots) {
+      if (!expectedMissingSet.has(slotId)) {
+        extraMissingSlots.push(slotId);
+      }
+    }
+
     confirmedMatched += caseConfirmedMatched;
     confirmedPredicted += predConfirmed.length;
     confirmedExpected += testCase.expectedConfirmed.length;
     unclearMatched += caseUnclearMatched;
     unclearExpected += testCase.expectedUnclear.length;
     missingMatched += caseMissingMatched;
+    missingPredicted += predMissingSlots.size;
     missingExpected += testCase.expectedMissingSlots.length;
 
     cases.push({
@@ -155,25 +169,28 @@ export function evaluateGoldSet(goldCases: readonly GoldCase[]): EvalReport {
       unclearMatched: caseUnclearMatched,
       unclearExpected: testCase.expectedUnclear.length,
       missingMatched: caseMissingMatched,
+      missingPredicted: predMissingSlots.size,
       missingExpected: testCase.expectedMissingSlots.length,
-      unsupportedConfirmed: caseUnsupported,
+      mismatchedQuoteCount: caseMismatchedQuotes,
       missedConfirmed,
       extraConfirmed,
       missedUnclear,
       missedMissingSlots,
+      extraMissingSlots,
     });
   }
 
   return {
     generatedAt: new Date().toISOString(),
     datasetNote:
-      '16 hand-labelled requests written by the team for Round 2 evaluation (not collected from live users).',
+      '18 hand-labelled requests written by the team for Round 2 evaluation (not collected from live users). Includes known failure cases.',
     caseCount: goldCases.length,
     confirmedPrecision: confirmedPredicted > 0 ? confirmedMatched / confirmedPredicted : 1,
     confirmedRecall: confirmedExpected > 0 ? confirmedMatched / confirmedExpected : 1,
     unclearRecall: unclearExpected > 0 ? unclearMatched / unclearExpected : 1,
+    missingPrecision: missingPredicted > 0 ? missingMatched / missingPredicted : 1,
     missingRecall: missingExpected > 0 ? missingMatched / missingExpected : 1,
-    unsupportedConfirmedCount,
+    mismatchedQuoteCount,
     totals: {
       confirmedMatched,
       confirmedPredicted,
@@ -181,6 +198,7 @@ export function evaluateGoldSet(goldCases: readonly GoldCase[]): EvalReport {
       unclearMatched,
       unclearExpected,
       missingMatched,
+      missingPredicted,
       missingExpected,
     },
     cases,
