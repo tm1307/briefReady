@@ -8,6 +8,7 @@ import {
   type HydratedBrief,
   type HydratedItem,
 } from '@/lib/brief-view';
+import { StatusGlyph } from './StatusGlyph';
 
 interface BriefTabProps {
   brief: HydratedBrief;
@@ -36,7 +37,8 @@ function EditableConfirmedRow({
 
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
+        <StatusGlyph status={ITEM_STATUS.CONFIRMED} showLabel={false} />
         {editing ? (
           <input
             type="text"
@@ -112,7 +114,10 @@ export function BriefTab({ brief, onUpdateItem }: BriefTabProps) {
 
   const renderSection = (title: string, sectionItems: readonly HydratedItem[]) => (
     <section className="space-y-1.5">
-      <h4 className="text-[12px] font-semibold uppercase tracking-wider text-ink-2">{title}</h4>
+      <div className="flex items-baseline justify-between">
+        <h4 className="text-[12px] font-semibold uppercase tracking-wider text-ink-2">{title}</h4>
+        <span className="text-[12px] tabular-nums text-ink-2">{sectionItems.length}</span>
+      </div>
       {sectionItems.length === 0 ? (
         <p className="border border-dashed border-rule bg-paper px-3 py-2 text-[14px] text-ink-2">
           To be confirmed
@@ -130,6 +135,10 @@ export function BriefTab({ brief, onUpdateItem }: BriefTabProps) {
       )}
     </section>
   );
+
+  const confirmedChecklistCount = brief.compiled.checklist.filter(
+    (r) => r.status === 'confirmed',
+  ).length;
 
   return (
     <div className="space-y-5">
@@ -163,27 +172,24 @@ export function BriefTab({ brief, onUpdateItem }: BriefTabProps) {
       <article className="border border-rule bg-sheet">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule bg-paper px-5 py-3.5">
           <h3 className="font-serif text-[22px] font-medium text-ink">Project Brief</h3>
-          <span className="text-[13px] text-ink-2">
+          <span className="text-[13px] tabular-nums text-ink-2">
             Verified statements only · v{brief.versionCount}
           </span>
         </div>
 
-        <div className="grid divide-y divide-rule border-b border-rule sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-          <div className="p-5">{renderSection('Deliverables', deliverables)}</div>
-          <div className="p-5">{renderSection('Constraints', constraints)}</div>
+        <div className="space-y-5 p-5">
+          {renderSection('Deliverables', deliverables)}
+          {renderSection('Requirements', requirements)}
+          {renderSection('Constraints', constraints)}
+          {renderSection('Responsibilities', responsibilities)}
         </div>
 
-        <div className="grid divide-y divide-rule border-b border-rule sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-          <div className="p-5">{renderSection('Requirements', requirements)}</div>
-          <div className="p-5">{renderSection('Responsibilities', responsibilities)}</div>
-        </div>
-
-        <div className="bg-paper p-5">
-          <div className="mb-2 flex items-baseline justify-between gap-2">
+        <div className="border-t border-rule bg-paper p-5">
+          <div className="mb-2.5 flex items-baseline justify-between gap-2">
             <h4 className="text-[12px] font-semibold uppercase tracking-wider text-missing-ink">
               To be confirmed
             </h4>
-            <span className="font-mono text-[12px] text-ink-2">
+            <span className="text-[12px] tabular-nums text-ink-2">
               {brief.compiled.toBeConfirmed.length} open
             </span>
           </div>
@@ -227,9 +233,8 @@ export function BriefTab({ brief, onUpdateItem }: BriefTabProps) {
           <h4 className="text-[13px] font-semibold uppercase tracking-wide text-ink">
             Deliverables & requirements checklist
           </h4>
-          <span className="font-mono text-[13px] text-ink-2">
-            {brief.compiled.checklist.filter((r) => r.status === 'confirmed').length} /{' '}
-            {brief.compiled.checklist.length} confirmed
+          <span className="text-[13px] tabular-nums text-ink-2">
+            {confirmedChecklistCount} / {brief.compiled.checklist.length} confirmed
           </span>
         </div>
         <ul className="divide-y divide-rule px-5 text-[14px]">
@@ -238,14 +243,11 @@ export function BriefTab({ brief, onUpdateItem }: BriefTabProps) {
               key={`${row.label}-${idx}`}
               className="flex items-baseline justify-between gap-3 py-2"
             >
-              <div className="flex items-baseline gap-2.5">
-                <span
-                  className={`font-mono text-[13px] ${
-                    row.status === 'confirmed' ? 'font-medium text-confirmed-ink' : 'text-ink-2'
-                  }`}
-                >
-                  {row.status === 'confirmed' ? '[x]' : '[ ]'}
-                </span>
+              <div className="flex items-center gap-2.5">
+                <StatusGlyph
+                  status={row.status === 'confirmed' ? ITEM_STATUS.CONFIRMED : ITEM_STATUS.MISSING}
+                  showLabel={false}
+                />
                 <span
                   className={row.status === 'confirmed' ? 'font-medium text-ink' : 'text-ink-2'}
                 >

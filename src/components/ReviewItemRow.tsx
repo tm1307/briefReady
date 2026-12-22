@@ -60,24 +60,17 @@ export function ReviewItemRow({
       onMouseLeave={() => {
         if (!isMissing) onHoverItem(null);
       }}
-      className={`${ACCENT_BY_STATUS[item.status]} ${activeBg} px-4 py-3.5 transition-colors duration-120`}
+      className={`${ACCENT_BY_STATUS[item.status]} ${activeBg} px-4 py-3 transition-colors duration-120`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {number !== undefined ? (
-              <span className="rounded-sm border border-rule bg-paper px-1.5 py-0.5 font-mono text-[12px] font-medium text-ink">
-                #{number}
-              </span>
-            ) : null}
-            <StatusGlyph status={item.status} />
-            <span className="rounded-sm border border-rule bg-paper px-1.5 py-0.5 text-[12px] text-ink-2">
-              {item.dimension}
-            </span>
-          </div>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2">
+          {number !== undefined ? (
+            <span className="font-mono text-[12px] font-medium text-ink-2">#{number}</span>
+          ) : null}
+          <StatusGlyph status={item.status} showLabel={false} />
 
           {editing ? (
-            <div className="flex items-center gap-2">
+            <div className="min-w-[200px] flex-1">
               <label htmlFor={`edit-label-${item.id}`} className="sr-only">
                 Item label
               </label>
@@ -95,32 +88,21 @@ export function ReviewItemRow({
                     setEditing(false);
                   }
                 }}
-                className="w-full rounded-sm border border-ink bg-paper px-2.5 py-1 text-[15px] text-ink"
+                className="w-full rounded-sm border border-ink bg-paper px-2 py-0.5 text-[15px] text-ink"
               />
             </div>
           ) : (
-            <div className="text-[15px] font-medium leading-snug text-ink">{item.label}</div>
+            <span className="text-[15px] font-medium text-ink">{item.label}</span>
           )}
 
-          {item.quoteText !== null && item.quoteStart !== null && item.quoteEnd !== null ? (
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-rule pl-2.5">
-              <span className="font-serif text-[15px] italic text-ink-2">“{item.quoteText}”</span>
-              <span className="font-mono text-[12px] text-ink-2">
-                {item.quoteStart}–{item.quoteEnd}
-              </span>
-            </div>
-          ) : (
-            <p className="text-[13px] text-ink-2">
-              No quote in request — highlight text on the left to confirm.
-            </p>
-          )}
+          <span className="text-[13px] text-ink-2">· {item.dimension}</span>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-[13px]">
+        <div className="flex shrink-0 items-center gap-3 text-[13px]">
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="rounded-sm border border-rule bg-paper px-2 py-1 text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
+            className="text-ink-2 underline-offset-2 transition-colors duration-120 hover:text-ink hover:underline"
           >
             Edit
           </button>
@@ -135,7 +117,7 @@ export function ReviewItemRow({
                       : ITEM_STATUS.CONFIRMED,
                 })
               }
-              className="rounded-sm border border-rule bg-paper px-2 py-1 text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
+              className="text-ink-2 underline-offset-2 transition-colors duration-120 hover:text-ink hover:underline"
             >
               {item.status === ITEM_STATUS.CONFIRMED ? 'Mark unclear' : 'Mark confirmed'}
             </button>
@@ -143,26 +125,39 @@ export function ReviewItemRow({
           <button
             type="button"
             onClick={() => void onUpdateItem(item.id, { dismissed: true })}
-            className="rounded-sm border border-rule bg-paper px-2 py-1 text-ink-2 transition-colors duration-120 hover:border-missing-ink hover:text-missing-ink"
+            className="text-ink-2 underline-offset-2 transition-colors duration-120 hover:text-missing-ink hover:underline"
           >
             Remove
           </button>
         </div>
       </div>
 
-      <details className="mt-2.5 text-[13px] text-ink-2">
-        <summary className="cursor-pointer select-none hover:text-ink">Verifier details</summary>
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-1.5">
-          <span className="font-mono text-[12px]">
-            {item.verification.verified
-              ? item.verification.reason
-              : `rejected: ${item.verification.reason}`}
+      <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pl-5">
+        {item.quoteText !== null && item.quoteStart !== null && item.quoteEnd !== null ? (
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <span className="font-serif text-[15px] italic text-ink-2">“{item.quoteText}”</span>
+            <span className="font-mono text-[12px] text-ink-2">
+              {item.quoteStart}–{item.quoteEnd}
+            </span>
+          </div>
+        ) : (
+          <span className="text-[13px] text-ink-2">
+            No quote in request — highlight text on the left to confirm.
           </span>
-          <span className="text-[12px]">
-            {item.category} · {item.origin}
-          </span>
-        </div>
-      </details>
+        )}
+
+        <details className="text-[13px] text-ink-2">
+          <summary className="cursor-pointer select-none hover:text-ink">Details</summary>
+          <div className="mt-1.5 border-t border-rule pt-1 text-[12px]">
+            <span className="font-mono">
+              {item.verification.verified
+                ? item.verification.reason
+                : `rejected: ${item.verification.reason}`}
+            </span>{' '}
+            · {item.category} ({item.origin})
+          </div>
+        </details>
+      </div>
     </li>
   );
 }

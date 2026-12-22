@@ -173,14 +173,14 @@ export function QuestionsTab({ questions, onUpdateQuestion }: QuestionsTabProps)
           <section key={group.priority} className="border border-rule bg-sheet">
             <div className="flex items-center justify-between border-b border-rule bg-paper px-4 py-2.5">
               <div className="flex items-center gap-2">
-                <span className="rounded-sm border border-rule bg-sheet px-1.5 py-0.5 font-mono text-[12px] font-semibold text-ink">
+                <span className="rounded-sm border border-rule bg-sheet px-1.5 py-0.5 text-[12px] font-semibold tabular-nums text-ink">
                   {group.badge}
                 </span>
                 <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink">
                   {group.heading}
                 </h3>
               </div>
-              <span className="font-mono text-[13px] text-ink-2">{groupQuestions.length}</span>
+              <span className="text-[13px] tabular-nums text-ink-2">{groupQuestions.length}</span>
             </div>
             <ul className="divide-y divide-rule">
               {groupQuestions.map((q) => (

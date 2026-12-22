@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ITEM_STATUS, type ItemStatus } from '@/lib/analysis/constants';
 import type { HydratedItem } from '@/lib/brief-view';
 import { ReviewItemRow } from './ReviewItemRow';
+import { StatusGlyph } from './StatusGlyph';
 
 interface ReviewTabProps {
   items: readonly HydratedItem[];
@@ -50,11 +51,19 @@ export function ReviewTab({
   const unclear = activeItems.filter((i) => i.status === ITEM_STATUS.UNCLEAR);
   const missing = activeItems.filter((i) => i.status === ITEM_STATUS.MISSING);
 
-  const renderGroup = (title: string, groupItems: readonly HydratedItem[], emptyText: string) => (
+  const renderGroup = (
+    status: ItemStatus,
+    title: string,
+    groupItems: readonly HydratedItem[],
+    emptyText: string,
+  ) => (
     <section className="border border-rule bg-sheet">
       <div className="flex items-center justify-between border-b border-rule bg-paper px-4 py-2.5">
-        <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink">{title}</h3>
-        <span className="font-mono text-[13px] text-ink-2">{groupItems.length}</span>
+        <div className="flex items-center gap-2.5">
+          <StatusGlyph status={status} />
+          <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink">{title}</h3>
+        </div>
+        <span className="text-[13px] tabular-nums text-ink-2">{groupItems.length}</span>
       </div>
       {groupItems.length === 0 ? (
         <p className="px-4 py-3 text-[14px] text-ink-2">{emptyText}</p>
@@ -85,13 +94,20 @@ export function ReviewTab({
         </div>
       ) : null}
 
-      {renderGroup('Said by the client', confirmed, 'No confirmed requirements detected yet.')}
       {renderGroup(
+        ITEM_STATUS.CONFIRMED,
+        'Said by the client',
+        confirmed,
+        'No confirmed requirements detected yet.',
+      )}
+      {renderGroup(
+        ITEM_STATUS.UNCLEAR,
         'Said, but open to more than one reading',
         unclear,
         'No ambiguous wording flagged.',
       )}
       {renderGroup(
+        ITEM_STATUS.MISSING,
         'Not in the request',
         missing,
         'All standard decision slots have confirmed items.',

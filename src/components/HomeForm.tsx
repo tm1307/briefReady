@@ -68,24 +68,43 @@ export function HomeForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-7">
       <div className="border border-rule bg-sheet">
-        <div className="flex items-center justify-between border-b border-rule bg-paper px-4 py-2.5">
-          <label
-            htmlFor="client-request-input"
-            className="text-[13px] font-medium uppercase tracking-wide text-ink-2"
-          >
-            Client message
-          </label>
-          <span
-            id="request-counter"
-            className={`font-mono text-[13px] ${tooLong ? 'font-medium text-missing-ink' : 'text-ink-2'}`}
-          >
-            {charCount.toLocaleString()} / {MAX_REQUEST_CHARS.toLocaleString()}
-          </span>
+        <div className="flex items-center justify-between border-b border-rule bg-paper px-4 py-2.5 sm:px-5">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-ink" aria-hidden="true" />
+            <label
+              htmlFor="client-request-input"
+              className="text-[13px] font-semibold uppercase tracking-wide text-ink"
+            >
+              Client message
+            </label>
+          </div>
+          <div className="flex items-center gap-3">
+            {text.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setText('');
+                  setErrorMessage(null);
+                }}
+                className="text-[13px] text-ink-2 underline decoration-rule underline-offset-2 hover:text-ink"
+              >
+                Clear
+              </button>
+            ) : null}
+            <span
+              id="request-counter"
+              className={`text-[13px] tabular-nums ${
+                tooLong ? 'font-medium text-missing-ink' : 'text-ink-2'
+              }`}
+            >
+              {charCount.toLocaleString()} / {MAX_REQUEST_CHARS.toLocaleString()}
+            </span>
+          </div>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="border-l-2 border-ink p-4 sm:p-6">
           <textarea
             id="client-request-input"
             value={text}
@@ -97,17 +116,17 @@ export function HomeForm() {
             rows={7}
             placeholder="Paste the message exactly as the client sent it."
             aria-describedby="request-counter request-hint"
-            className="min-h-[190px] w-full resize-y border-0 bg-transparent font-serif text-[17px] leading-[1.65] text-ink placeholder:text-ink-2 focus:outline-none"
+            className="min-h-[200px] w-full resize-y border-0 bg-transparent font-serif text-[17px] leading-[1.65] text-ink placeholder:text-ink-2 focus:outline-none"
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-paper px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-paper px-4 py-3 sm:px-5">
           <span id="request-hint" className="text-[13px] text-ink-2">
             {tooLong
               ? `Shorten the request by ${charCount - MAX_REQUEST_CHARS} characters to continue.`
               : trimmedEmpty
-                ? 'Paste a message above or select an example below.'
-                : 'Ctrl/Cmd + Enter to review'}
+                ? 'Paste a WhatsApp, email, or brief message — or run an example below.'
+                : 'Press Ctrl/Cmd + Enter to review'}
           </span>
 
           <button
@@ -137,14 +156,12 @@ export function HomeForm() {
       ) : null}
 
       <section aria-labelledby="examples-heading" className="space-y-2.5">
-        <div className="flex items-baseline justify-between">
-          <h2
-            id="examples-heading"
-            className="text-[13px] font-medium uppercase tracking-wide text-ink-2"
-          >
-            Example requests (sample text, analysed live)
-          </h2>
-        </div>
+        <h2
+          id="examples-heading"
+          className="text-[13px] font-medium uppercase tracking-wide text-ink-2"
+        >
+          Example requests (sample text, analysed live)
+        </h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {EXAMPLE_REQUESTS.map((example, index) => (
             <button
@@ -152,19 +169,19 @@ export function HomeForm() {
               type="button"
               disabled={submitting}
               onClick={() => handleExampleClick(example.text)}
-              className="group flex flex-col justify-between rounded-sm border border-rule bg-sheet p-4 text-left transition-colors duration-120 hover:border-ink disabled:opacity-60"
+              className="group flex flex-col justify-between rounded-sm border border-rule border-l-2 border-l-ink bg-sheet p-4 text-left transition-colors duration-120 hover:border-ink disabled:opacity-60"
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[15px] font-semibold text-ink">{example.title}</span>
-                  <span className="font-mono text-[12px] text-ink-2">0{index + 1}</span>
+                  <span className="text-[12px] tabular-nums text-ink-2">0{index + 1}</span>
                 </div>
                 <p className="mt-2 line-clamp-3 font-serif text-[14px] leading-relaxed text-ink-2">
                   “{example.text}”
                 </p>
               </div>
               <span className="mt-3 text-[13px] font-medium text-confirmed-ink group-hover:underline">
-                Analyse example →
+                Review live →
               </span>
             </button>
           ))}

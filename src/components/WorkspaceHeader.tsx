@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { ITEM_STATUS } from '@/lib/analysis/constants';
+import { BrandMark } from './BrandMark';
+import { StatusGlyph } from './StatusGlyph';
 
 interface WorkspaceHeaderProps {
   counts: {
@@ -28,28 +31,41 @@ export function WorkspaceHeader({
     <header className="border-b border-rule bg-paper">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <div className="flex flex-wrap items-center gap-3">
-          <Link href="/" className="font-serif text-[22px] font-semibold tracking-tight text-ink">
-            BriefReady
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <BrandMark />
+            <Link href="/" className="font-serif text-[22px] font-semibold tracking-tight text-ink">
+              BriefReady
+            </Link>
+          </div>
 
           <span className="hidden h-4 w-px bg-rule sm:inline-block" aria-hidden="true" />
 
-          <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
-            <span className="rounded-sm bg-confirmed-tint px-2 py-0.5 font-medium text-confirmed-ink">
-              {counts.confirmed} Confirmed
+          <div className="flex flex-wrap items-center gap-2 text-[13px] tabular-nums">
+            <span className="inline-flex items-center gap-1">
+              <StatusGlyph status={ITEM_STATUS.CONFIRMED} showLabel={false} />
+              <span className="font-medium text-ink">{counts.confirmed}</span>
+              <span className="text-ink-2">confirmed</span>
             </span>
-            <span className="rounded-sm bg-unclear-tint px-2 py-0.5 font-medium text-unclear-ink">
-              {counts.unclear} Unclear
+            <span className="text-rule">·</span>
+            <span className="inline-flex items-center gap-1">
+              <StatusGlyph status={ITEM_STATUS.UNCLEAR} showLabel={false} />
+              <span className="font-medium text-ink">{counts.unclear}</span>
+              <span className="text-ink-2">unclear</span>
             </span>
-            <span className="rounded-sm bg-missing-tint px-2 py-0.5 font-medium text-missing-ink">
-              {counts.missing} Missing
+            <span className="text-rule">·</span>
+            <span className="inline-flex items-center gap-1">
+              <StatusGlyph status={ITEM_STATUS.MISSING} showLabel={false} />
+              <span className="font-medium text-ink">{counts.missing}</span>
+              <span className="text-ink-2">missing</span>
             </span>
           </div>
 
           <span
             role="status"
             aria-live="polite"
-            className={`text-[13px] ${saveState === 'error' ? 'text-missing-ink' : 'text-ink-2'}`}
+            className={`border-l border-rule pl-3 text-[13px] tabular-nums ${
+              saveState === 'error' ? 'font-medium text-missing-ink' : 'text-ink-2'
+            }`}
           >
             {saveState === 'saving'
               ? 'Saving…'

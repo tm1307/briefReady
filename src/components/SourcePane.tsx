@@ -103,18 +103,20 @@ export function SourcePane({
         <div className="flex items-center justify-between gap-2 border-b border-rule bg-paper px-4 py-2.5">
           <h2
             id="source-heading"
-            className="text-[13px] font-medium uppercase tracking-wide text-ink-2"
+            className="text-[13px] font-semibold uppercase tracking-wide text-ink-2"
           >
             Original client request
           </h2>
-          <span className="font-mono text-[13px] text-ink-2">{source.text.length} chars</span>
+          <span className="text-[13px] tabular-nums text-ink-2">
+            {source.text.length.toLocaleString()} chars
+          </span>
         </div>
 
         <div
           ref={containerRef}
           onMouseUp={handleSelectionCapture}
           onKeyUp={handleSelectionCapture}
-          className="whitespace-pre-wrap p-5 font-serif text-[17px] leading-[1.75] text-ink sm:p-6"
+          className="whitespace-pre-wrap border-l-2 border-rule p-5 font-serif text-[17px] leading-[1.8] text-ink sm:p-6"
         >
           {slices.map((slice) => {
             if (!slice.item) {
@@ -129,8 +131,8 @@ export function SourcePane({
             const num = itemNumberMap.get(item.id);
             const colorClass =
               item.status === ITEM_STATUS.CONFIRMED
-                ? 'bg-confirmed-tint text-confirmed-ink border-b-2 border-confirmed-ink'
-                : 'bg-unclear-tint text-unclear-ink border-b-2 border-unclear-ink';
+                ? 'bg-confirmed-tint text-confirmed-ink border-b border-confirmed-ink'
+                : 'bg-unclear-tint text-unclear-ink border-b border-unclear-ink';
             const ringClass = activeItemId === item.id ? 'ring-2 ring-ink' : '';
 
             return (
@@ -152,13 +154,13 @@ export function SourcePane({
                     onSelectItem(item.id);
                   }
                 }}
-                className={`cursor-pointer px-1 py-0.5 transition-colors duration-120 ${colorClass} ${ringClass}`}
+                className={`cursor-pointer px-0.5 py-0.5 transition-colors duration-120 ${colorClass} ${ringClass}`}
               >
                 <span data-source-offset={slice.start}>{slice.text}</span>
                 {num !== undefined ? (
                   <sup
                     aria-hidden="true"
-                    className="ml-1 select-none rounded-sm border border-rule bg-sheet px-1 font-mono text-[11px] font-semibold text-ink"
+                    className="ml-0.5 select-none font-mono text-[11px] font-semibold text-ink-2"
                   >
                     {num}
                   </sup>
