@@ -6,6 +6,7 @@ import { formatQuestionsMessage, type HydratedQuestion } from '@/lib/brief-view'
 
 interface QuestionsTabProps {
   questions: readonly HydratedQuestion[];
+  focusedDimension?: string | null;
   onUpdateQuestion: (
     questionId: string,
     patch: { text?: string; asked?: boolean },
@@ -41,10 +42,12 @@ const PRIORITY_GROUPS: ReadonlyArray<{
 function QuestionRow({
   question,
   accentClass,
+  highlighted,
   onUpdateQuestion,
 }: {
   question: HydratedQuestion;
   accentClass: string;
+  highlighted: boolean;
   onUpdateQuestion: QuestionsTabProps['onUpdateQuestion'];
 }) {
   const [editing, setEditing] = useState(false);
@@ -65,7 +68,7 @@ function QuestionRow({
   }
 
   return (
-    <li className={`${accentClass} bg-sheet px-4 py-3.5`}>
+    <li className={`${accentClass} ${highlighted ? 'bg-unclear-tint' : 'bg-sheet'} px-4 py-3.5`}>
       <div className="flex items-start gap-3">
         <input
           id={`q-asked-${question.id}`}
@@ -131,7 +134,7 @@ function QuestionRow({
   );
 }
 
-export function QuestionsTab({ questions, onUpdateQuestion }: QuestionsTabProps) {
+export function QuestionsTab({ questions, focusedDimension, onUpdateQuestion }: QuestionsTabProps) {
   const [copiedKey, setCopiedKey] = useState<'message' | 'all' | null>(null);
 
   async function copy(key: 'message' | 'all', content: string) {
@@ -188,6 +191,7 @@ export function QuestionsTab({ questions, onUpdateQuestion }: QuestionsTabProps)
                   key={q.id}
                   question={q}
                   accentClass={group.accentClass}
+                  highlighted={focusedDimension === q.dimension}
                   onUpdateQuestion={onUpdateQuestion}
                 />
               ))}

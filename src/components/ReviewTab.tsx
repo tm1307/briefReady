@@ -1,12 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ITEM_STATUS, type ItemStatus } from '@/lib/analysis/constants';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ITEM_STATUS, type Dimension, type ItemStatus } from '@/lib/analysis/constants';
+import { segmentText } from '@/lib/analysis/segment';
+import { evaluateScopeRisks } from '@/lib/brief-risks';
 import type { HydratedItem } from '@/lib/brief-view';
 import { ReviewItemRow } from './ReviewItemRow';
 import { StatusGlyph } from './StatusGlyph';
 
 interface ReviewTabProps {
+  sourceId: string | null;
+  sourceText: string;
   items: readonly HydratedItem[];
   itemNumberMap: ReadonlyMap<string, number>;
   activeItemId: string | null;
@@ -16,22 +20,40 @@ interface ReviewTabProps {
     itemId: string,
     patch: { status?: ItemStatus; label?: string; dismissed?: boolean },
   ) => Promise<void>;
+  onPromoteMissing: (
+    itemId: string,
+    payload: {
+      sourceId: string;
+      quoteStart: number;
+      quoteEnd: number;
+      quoteText: string;
+      label: string;
+    },
+  ) => Promise<boolean>;
+  onJumpToQuestion: (dimension: Dimension) => void;
 }
 
 type StatusFilter = 'all' | ItemStatus;
 
 export function ReviewTab({
+  sourceId,
+  sourceText,
   items,
   itemNumberMap,
   activeItemId,
   focusedItemId,
   onHoverItem,
   onUpdateItem,
+  onPromoteMissing,
+  onJumpToQuestion,
 }: ReviewTabProps) {
   const rowRefs = useRef<Map<string, HTMLLIElement>>(new Map());
   const [showDismissed, setShowDismissed] = useState(false);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const segments = useMemo(() => segmentText(sourceText), [sourceText]);
+  const scopeRisks = useMemo(() => evaluateScopeRisks(items), [items]);
 
   useEffect(() => {
     if (!focusedItemId) return;
@@ -100,9 +122,13 @@ export function ReviewTab({
                 item={item}
                 number={itemNumberMap.get(item.id)}
                 isActive={activeItemId === item.id || focusedItemId === item.id}
+                sourceId={sourceId}
+                segments={segments}
                 registerRowRef={registerRowRef}
                 onHoverItem={onHoverItem}
                 onUpdateItem={onUpdateItem}
+                onPromoteMissing={onPromoteMissing}
+                onJumpToQuestion={onJumpToQuestion}
               />
             ))}
           </ul>
@@ -113,6 +139,24 @@ export function ReviewTab({
 
   return (
     <div className="space-y-4">
+      {scopeRisks.length > 0 ? (
+        <section
+          aria-label="Scope risk checks"
+          className="border border-rule border-l-2 border-l-unclear-ink bg-sheet p-3.5"
+        >
+          <div className="text-[12px] font-semibold uppercase tracking-wider text-unclear-ink">
+            Scope risk checks ({scopeRisks.length})
+          </div>
+          <ul className="mt-1.5 space-y-1 text-[13px]">
+            {scopeRisks.map((risk) => (
+              <li key={risk.id} className="text-ink-2">
+                <strong className="font-medium text-ink">{risk.title}:</strong> {risk.advice}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <div className="flex flex-wrap items-center justify-between gap-2 border border-rule bg-sheet p-2.5">
         <div
           className="flex flex-wrap items-center gap-1.5"

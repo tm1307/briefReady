@@ -4,40 +4,49 @@ import { HomeForm } from '@/components/HomeForm';
 import { StatusGlyph } from '@/components/StatusGlyph';
 import { ITEM_STATUS } from '@/lib/analysis/constants';
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ text?: string }>;
+}) {
+  const params = await searchParams;
+  const initialText = typeof params.text === 'string' ? params.text : '';
+
   return (
     <>
-      <header className="border-b border-rule bg-sheet">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="border-b border-ink bg-ink text-sheet">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <BrandMark />
-            <Link href="/" className="font-serif text-[22px] font-semibold tracking-tight text-ink">
+            <BrandMark inverted />
+            <Link
+              href="/"
+              className="font-serif text-[22px] font-semibold tracking-tight text-sheet"
+            >
               BriefReady
             </Link>
-            <span className="hidden border-l border-rule pl-3 text-[13px] text-ink-2 sm:inline">
-              Marked-up client brief reviewer
+            <span className="hidden border-l border-ink-2 pl-3 text-[13px] text-rule sm:inline">
+              Quote-verified brief builder
             </span>
           </div>
           <Link
             href="/accuracy"
-            className="rounded-sm border border-rule bg-paper px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:border-ink"
+            className="rounded-sm border border-ink-2 bg-ink px-3 py-1.5 text-[13px] font-medium text-sheet transition-colors duration-120 hover:border-sheet"
           >
             Eval report
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
-        <div className="space-y-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="space-y-7">
           <div className="space-y-4">
-            <div className="max-w-3xl space-y-2.5">
+            <div className="max-w-3xl space-y-2">
               <h1 className="font-serif text-[28px] font-medium leading-[1.18] tracking-tight text-ink">
                 Turn a vague client message into a quote-verified brief.
               </h1>
               <p className="text-[15px] leading-relaxed text-ink-2">
-                Separate what the client actually confirmed from ambiguous wording and missing
-                decisions. Every item stays anchored to its exact quote; unstated details stay
-                marked To be confirmed.
+                Separate confirmed requirements from vague wording, exclusions, and missing
+                decisions. Every confirmed item points to an exact span in the client’s message.
               </p>
             </div>
 
@@ -66,7 +75,7 @@ export default function HomePage() {
             </section>
           </div>
 
-          <HomeForm />
+          <HomeForm initialText={initialText} />
         </div>
       </main>
     </>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeText, ITEM_STATUS } from '@/lib/analysis';
+import { evaluateScopeRisks, extractExplicitExclusions } from '@/lib/brief-risks';
 
 describe('Adversarial and realistic client requests', () => {
   it('handles casual request with contracted responsibility ("i\'ll send photos") and 15k budget', () => {
@@ -94,5 +95,68 @@ describe('Adversarial and realistic client requests', () => {
     const hinglish = analyzeText('Bhai ek logo bana do jaldi, professional lagna chahiye');
     expect(hinglish.verified.some((i) => i.quoteText === 'logo')).toBe(true);
     expect(hinglish.verified.some((i) => i.quoteText === 'professional')).toBe(true);
+  });
+
+  it('extracts explicit exclusions from negations and flags scope risks', () => {
+    const exclusions = extractExplicitExclusions(
+      'We need an online store. No login required and without blog.',
+    );
+    expect(exclusions.some((e) => e.includes('Login excluded'))).toBe(true);
+    expect(exclusions.some((e) => e.includes('Blog excluded'))).toBe(true);
+
+    const risks = evaluateScopeRisks([
+      {
+        id: '1',
+        sourceId: 's1',
+        category: 'vague',
+        status: 'unclear',
+        dimension: 'revisions',
+        label: 'Uncapped revisions',
+        quoteStart: 0,
+        quoteEnd: 19,
+        quoteText: 'unlimited revisions',
+        slotId: null,
+        normalised: null,
+        origin: 'rule',
+        dismissed: false,
+        position: 0,
+        verification: { verified: true, reason: 'ok' },
+      },
+      {
+        id: '2',
+        sourceId: null,
+        category: 'slot',
+        status: 'missing',
+        dimension: 'budget',
+        label: 'Budget range',
+        quoteStart: null,
+        quoteEnd: null,
+        quoteText: null,
+        slotId: 'slot:budget',
+        normalised: null,
+        origin: 'rule',
+        dismissed: false,
+        position: 1,
+        verification: { verified: true, reason: 'missing' },
+      },
+      {
+        id: '3',
+        sourceId: 's1',
+        category: 'vague',
+        status: 'unclear',
+        dimension: 'budget',
+        label: 'Unclear budget',
+        quoteStart: 20,
+        quoteEnd: 30,
+        quoteText: 'budget TBD',
+        slotId: null,
+        normalised: null,
+        origin: 'rule',
+        dismissed: false,
+        position: 2,
+        verification: { verified: true, reason: 'ok' },
+      },
+    ]);
+    expect(risks.map((r) => r.id)).toEqual(['risk:unlimited-revisions', 'risk:vague-budget']);
   });
 });

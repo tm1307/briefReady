@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ITEM_STATUS, type ItemStatus } from '@/lib/analysis/constants';
+import { ITEM_STATUS, type Dimension, type ItemStatus } from '@/lib/analysis/constants';
+import type { Segment } from '@/lib/analysis/types';
 import type { HydratedItem } from '@/lib/brief-view';
 import { StatusGlyph } from './StatusGlyph';
 
@@ -9,12 +10,25 @@ interface ReviewItemRowProps {
   item: HydratedItem;
   number: number | undefined;
   isActive: boolean;
+  sourceId: string | null;
+  segments: readonly Segment[];
   registerRowRef: (id: string, el: HTMLLIElement | null) => void;
   onHoverItem: (itemId: string | null) => void;
   onUpdateItem: (
     itemId: string,
     patch: { status?: ItemStatus; label?: string; dismissed?: boolean },
   ) => Promise<void>;
+  onPromoteMissing: (
+    itemId: string,
+    payload: {
+      sourceId: string;
+      quoteStart: number;
+      quoteEnd: number;
+      quoteText: string;
+      label: string;
+    },
+  ) => Promise<boolean>;
+  onJumpToQuestion: (dimension: Dimension) => void;
 }
 
 const ACCENT_BY_STATUS: Readonly<Record<ItemStatus, string>> = {
@@ -27,12 +41,19 @@ export function ReviewItemRow({
   item,
   number,
   isActive,
+  sourceId,
+  segments,
   registerRowRef,
   onHoverItem,
   onUpdateItem,
+  onPromoteMissing,
+  onJumpToQuestion,
 }: ReviewItemRowProps) {
   const [editing, setEditing] = useState(false);
   const [draftLabel, setDraftLabel] = useState(item.label);
+  const [pickingSpan, setPickingSpan] = useState(false);
+  const [selectedSegIdx, setSelectedSegIdx] = useState<number | null>(null);
+  const [resolving, setResolving] = useState(false);
 
   useEffect(() => {
     setDraftLabel(item.label);
@@ -48,7 +69,27 @@ export function ReviewItemRow({
     }
   }
 
+  async function handleResolveFromSegment() {
+    if (selectedSegIdx === null || !sourceId || resolving) return;
+    const seg = segments[selectedSegIdx];
+    if (!seg) return;
+    setResolving(true);
+    const ok = await onPromoteMissing(item.id, {
+      sourceId,
+      quoteStart: seg.start,
+      quoteEnd: seg.end,
+      quoteText: seg.text,
+      label: `${item.label}: ${seg.text}`,
+    });
+    setResolving(false);
+    if (ok) {
+      setPickingSpan(false);
+      setSelectedSegIdx(null);
+    }
+  }
+
   const isMissing = item.status === ITEM_STATUS.MISSING;
+  const isUnclear = item.status === ITEM_STATUS.UNCLEAR;
   const activeBg = isActive ? 'bg-paper' : 'bg-sheet';
 
   return (
@@ -98,7 +139,7 @@ export function ReviewItemRow({
           <span className="text-[13px] text-ink-2">· {item.dimension}</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 text-[13px]">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 text-[13px]">
           <button
             type="button"
             onClick={() => setEditing(true)}
@@ -106,6 +147,24 @@ export function ReviewItemRow({
           >
             Edit
           </button>
+          {isMissing && sourceId && segments.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setPickingSpan((prev) => !prev)}
+              className="font-medium text-confirmed-ink underline-offset-2 hover:underline"
+            >
+              {pickingSpan ? 'Close picker' : 'Link quote'}
+            </button>
+          ) : null}
+          {isUnclear ? (
+            <button
+              type="button"
+              onClick={() => onJumpToQuestion(item.dimension)}
+              className="font-medium text-unclear-ink underline-offset-2 hover:underline"
+            >
+              View question
+            </button>
+          ) : null}
           {!isMissing ? (
             <button
               type="button"
@@ -142,7 +201,7 @@ export function ReviewItemRow({
           </div>
         ) : (
           <span className="text-[13px] text-ink-2">
-            No quote in request — highlight text on the left to confirm.
+            No quote in request — highlight text or click Link quote to attach evidence.
           </span>
         )}
 
@@ -158,6 +217,50 @@ export function ReviewItemRow({
           </div>
         </details>
       </div>
+
+      {pickingSpan ? (
+        <div className="mt-3 space-y-2 border border-rule bg-paper p-3">
+          <div className="text-[12px] font-semibold uppercase tracking-wide text-ink-2">
+            Pick a clause from the request to resolve {item.label}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {segments.map((seg, idx) => (
+              <button
+                key={`${seg.start}-${seg.end}`}
+                type="button"
+                onClick={() => setSelectedSegIdx(idx)}
+                className={`rounded-sm border px-2 py-1 text-left font-serif text-[13px] transition-colors duration-120 ${
+                  selectedSegIdx === idx
+                    ? 'border-ink bg-ink text-sheet'
+                    : 'border-rule bg-sheet text-ink hover:border-ink'
+                }`}
+              >
+                “{seg.text}”
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              disabled={selectedSegIdx === null || resolving}
+              onClick={() => void handleResolveFromSegment()}
+              className="rounded-sm border border-ink bg-ink px-3 py-1 text-[13px] font-medium text-sheet disabled:opacity-50"
+            >
+              {resolving ? 'Saving…' : 'Confirm with this quote'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPickingSpan(false);
+                setSelectedSegIdx(null);
+              }}
+              className="rounded-sm border border-rule bg-sheet px-2.5 py-1 text-[13px] text-ink-2"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
     </li>
   );
 }

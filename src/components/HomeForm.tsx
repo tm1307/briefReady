@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { EXAMPLE_REQUESTS } from '@/content/examples';
-import { MAX_REQUEST_CHARS } from '@/lib/analysis/constants';
+import { analyzeText, ITEM_STATUS, MAX_REQUEST_CHARS } from '@/lib/analysis';
 import {
   readRecentDrafts,
   removeRecentDraft,
@@ -12,9 +12,9 @@ import {
   type RecentDraft,
 } from '@/lib/recent-drafts';
 
-export function HomeForm() {
+export function HomeForm({ initialText = '' }: { initialText?: string }) {
   const router = useRouter();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialText);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [recentDrafts, setRecentDrafts] = useState<RecentDraft[]>([]);
@@ -23,10 +23,24 @@ export function HomeForm() {
     setRecentDrafts(readRecentDrafts());
   }, []);
 
+  useEffect(() => {
+    if (initialText) setText(initialText);
+  }, [initialText]);
+
   const charCount = text.length;
   const trimmedEmpty = text.trim().length === 0;
   const tooLong = charCount > MAX_REQUEST_CHARS;
   const disabled = submitting || trimmedEmpty || tooLong;
+
+  const livePreview = useMemo(() => {
+    if (trimmedEmpty || tooLong) return null;
+    const out = analyzeText(text);
+    return {
+      confirmed: out.verified.filter((i) => i.status === ITEM_STATUS.CONFIRMED).length,
+      unclear: out.verified.filter((i) => i.status === ITEM_STATUS.UNCLEAR).length,
+      missing: out.missing.length,
+    };
+  }, [text, trimmedEmpty, tooLong]);
 
   async function submitText(rawText: string) {
     if (submitting || rawText.trim().length === 0 || rawText.length > MAX_REQUEST_CHARS) {
@@ -87,8 +101,8 @@ export function HomeForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-7">
-      <div className="border border-rule bg-sheet">
-        <div className="flex items-center justify-between border-b border-rule px-4 py-2.5 sm:px-5">
+      <div className="border border-ink bg-sheet">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-2.5 sm:px-5">
           <div className="flex items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-ink" aria-hidden="true" />
             <label
@@ -122,7 +136,7 @@ export function HomeForm() {
           </div>
         </div>
 
-        <div className="border-l-2 border-ink p-4 sm:p-6">
+        <div className="p-4 sm:p-6">
           <textarea
             id="client-request-input"
             value={text}
@@ -134,17 +148,24 @@ export function HomeForm() {
             rows={7}
             placeholder="Paste the message exactly as the client sent it."
             aria-describedby="request-counter request-hint"
-            className="min-h-[200px] w-full resize-y border-0 bg-transparent font-serif text-[17px] leading-[1.65] text-ink placeholder:text-ink-2 focus:outline-none"
+            className="min-h-[190px] w-full resize-y border-0 bg-transparent font-serif text-[17px] leading-[1.65] text-ink placeholder:text-ink-2 focus:outline-none"
           />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-paper px-4 py-3 sm:px-5">
           <span id="request-hint" className="text-[13px] text-ink-2">
-            {tooLong
-              ? `Shorten the request by ${charCount - MAX_REQUEST_CHARS} characters to continue.`
-              : trimmedEmpty
-                ? 'Supports raw WhatsApp exports, emails, and multi-line briefs.'
-                : 'Press Ctrl/Cmd + Enter to review'}
+            {tooLong ? (
+              `Shorten the request by ${charCount - MAX_REQUEST_CHARS} characters to continue.`
+            ) : livePreview ? (
+              <span className="tabular-nums">
+                Live scan:{' '}
+                <strong className="text-confirmed-ink">{livePreview.confirmed} confirmed</strong> ·{' '}
+                <strong className="text-unclear-ink">{livePreview.unclear} unclear</strong> ·{' '}
+                <strong className="text-missing-ink">{livePreview.missing} missing</strong>
+              </span>
+            ) : (
+              'Supports raw WhatsApp exports, emails, and multi-line briefs.'
+            )}
           </span>
 
           <button

@@ -7,6 +7,7 @@ import { BrandMark } from './BrandMark';
 import { StatusGlyph } from './StatusGlyph';
 
 interface WorkspaceHeaderProps {
+  sourceText: string;
   counts: {
     confirmed: number;
     unclear: number;
@@ -19,6 +20,7 @@ interface WorkspaceHeaderProps {
 }
 
 export function WorkspaceHeader({
+  sourceText,
   counts,
   versionCount,
   saveState,
@@ -26,45 +28,44 @@ export function WorkspaceHeader({
   onDelete,
 }: WorkspaceHeaderProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const duplicateHref = sourceText ? `/?text=${encodeURIComponent(sourceText)}` : '/';
 
   return (
-    <header className="border-b border-rule bg-sheet">
+    <header className="border-b border-ink bg-ink text-sheet">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2.5">
-            <BrandMark />
-            <Link href="/" className="font-serif text-[22px] font-semibold tracking-tight text-ink">
+            <BrandMark inverted />
+            <Link
+              href="/"
+              className="font-serif text-[22px] font-semibold tracking-tight text-sheet"
+            >
               BriefReady
             </Link>
           </div>
 
-          <span className="hidden h-4 w-px bg-rule sm:inline-block" aria-hidden="true" />
+          <span className="hidden h-4 w-px bg-ink-2 sm:inline-block" aria-hidden="true" />
 
           <div className="flex flex-wrap items-center gap-2 text-[13px] tabular-nums">
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 rounded-sm bg-confirmed-tint px-1.5 py-0.5 font-medium text-confirmed-ink">
               <StatusGlyph status={ITEM_STATUS.CONFIRMED} showLabel={false} />
-              <span className="font-medium text-ink">{counts.confirmed}</span>
-              <span className="text-ink-2">confirmed</span>
+              {counts.confirmed} confirmed
             </span>
-            <span className="text-rule">·</span>
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 rounded-sm bg-unclear-tint px-1.5 py-0.5 font-medium text-unclear-ink">
               <StatusGlyph status={ITEM_STATUS.UNCLEAR} showLabel={false} />
-              <span className="font-medium text-ink">{counts.unclear}</span>
-              <span className="text-ink-2">unclear</span>
+              {counts.unclear} unclear
             </span>
-            <span className="text-rule">·</span>
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 rounded-sm bg-missing-tint px-1.5 py-0.5 font-medium text-missing-ink">
               <StatusGlyph status={ITEM_STATUS.MISSING} showLabel={false} />
-              <span className="font-medium text-ink">{counts.missing}</span>
-              <span className="text-ink-2">missing</span>
+              {counts.missing} missing
             </span>
           </div>
 
           <span
             role="status"
             aria-live="polite"
-            className={`border-l border-rule pl-3 text-[13px] tabular-nums ${
-              saveState === 'error' ? 'font-medium text-missing-ink' : 'text-ink-2'
+            className={`border-l border-ink-2 pl-3 text-[13px] tabular-nums ${
+              saveState === 'error' ? 'font-medium text-missing-tint' : 'text-rule'
             }`}
           >
             {saveState === 'saving'
@@ -77,20 +78,26 @@ export function WorkspaceHeader({
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
+            href={duplicateHref}
+            className="rounded-sm border border-ink-2 bg-ink px-3 py-1.5 text-[13px] text-sheet transition-colors duration-120 hover:border-sheet"
+          >
+            Edit & re-run
+          </Link>
+          <Link
             href="/accuracy"
-            className="rounded-sm border border-rule bg-paper px-3 py-1.5 text-[13px] text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
+            className="rounded-sm border border-ink-2 bg-ink px-3 py-1.5 text-[13px] text-rule transition-colors duration-120 hover:border-sheet hover:text-sheet"
           >
             Eval report
           </Link>
           <Link
             href="/"
-            className="rounded-sm border border-rule bg-paper px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:border-ink"
+            className="rounded-sm border border-sheet bg-sheet px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:bg-paper"
           >
             New request
           </Link>
 
           {confirmingDelete ? (
-            <div className="flex items-center gap-2 rounded-sm border border-missing-ink bg-missing-tint px-2.5 py-1 text-[13px]">
+            <div className="flex items-center gap-2 rounded-sm border border-missing-tint bg-missing-tint px-2.5 py-1 text-[13px]">
               <span className="font-medium text-missing-ink">Delete permanently?</span>
               <button
                 type="button"
@@ -113,9 +120,9 @@ export function WorkspaceHeader({
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="rounded-sm border border-rule bg-paper px-3 py-1.5 text-[13px] text-missing-ink transition-colors duration-120 hover:border-missing-ink"
+              className="rounded-sm border border-ink-2 bg-ink px-3 py-1.5 text-[13px] text-missing-tint transition-colors duration-120 hover:border-missing-tint"
             >
-              Delete this draft
+              Delete draft
             </button>
           )}
         </div>

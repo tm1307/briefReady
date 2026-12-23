@@ -12,17 +12,20 @@ export default function AccuracyPage() {
 
   return (
     <>
-      <header className="border-b border-rule bg-sheet">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="border-b border-ink bg-ink text-sheet">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <BrandMark />
-            <Link href="/" className="font-serif text-[22px] font-semibold tracking-tight text-ink">
+            <BrandMark inverted />
+            <Link
+              href="/"
+              className="font-serif text-[22px] font-semibold tracking-tight text-sheet"
+            >
               BriefReady
             </Link>
           </div>
           <Link
             href="/"
-            className="rounded-sm border border-rule bg-sheet px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:border-ink"
+            className="rounded-sm border border-sheet bg-sheet px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:bg-paper"
           >
             New request
           </Link>

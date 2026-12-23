@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { ITEM_STATUS, type ItemStatus } from '@/lib/analysis/constants';
+import { ITEM_STATUS, type Dimension, type ItemStatus } from '@/lib/analysis/constants';
 import type { HydratedBrief } from '@/lib/brief-view';
 import { removeRecentDraft, saveRecentDraft } from '@/lib/recent-drafts';
 import { BriefTab } from './BriefTab';
@@ -25,6 +25,7 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
   const [mobilePane, setMobilePane] = useState<MobilePane>('review');
   const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
   const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
+  const [focusedDimension, setFocusedDimension] = useState<Dimension | null>(null);
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved');
   const [errorBanner, setErrorBanner] = useState<{
     message: string;
@@ -188,12 +189,19 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
     setMobilePane('review');
   }
 
+  function handleJumpToQuestion(dimension: Dimension) {
+    setFocusedDimension(dimension);
+    setRightTab('questions');
+    setMobilePane('questions');
+  }
+
   const activeRightTab = mobilePane === 'source' ? rightTab : mobilePane;
   const activeItemCount = counts.confirmed + counts.unclear + counts.missing;
 
   return (
     <>
       <WorkspaceHeader
+        sourceText={primarySource?.text ?? ''}
         counts={counts}
         versionCount={brief.versionCount}
         saveState={saveState}
@@ -219,7 +227,7 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
         ) : null}
 
         <div
-          className="mb-5 flex border-b border-rule lg:hidden"
+          className="no-print mb-5 flex border-b border-rule lg:hidden"
           role="tablist"
           aria-label="Workspace sections"
         >
@@ -254,7 +262,7 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
 
         <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
           <div
-            className={`lg:col-span-5 lg:sticky lg:top-6 ${
+            className={`no-print lg:col-span-5 lg:sticky lg:top-6 ${
               mobilePane === 'source' ? 'block' : 'hidden lg:block'
             }`}
           >
@@ -275,7 +283,7 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
 
           <div className={`lg:col-span-7 ${mobilePane === 'source' ? 'hidden lg:block' : 'block'}`}>
             <div
-              className="mb-5 hidden border-b border-rule lg:flex"
+              className="no-print mb-5 hidden border-b border-rule lg:flex"
               role="tablist"
               aria-label="Draft views"
             >
@@ -311,17 +319,29 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
 
             {activeRightTab === 'review' ? (
               <ReviewTab
+                sourceId={primarySource?.id ?? null}
+                sourceText={primarySource?.text ?? ''}
                 items={brief.items}
                 itemNumberMap={itemNumberMap}
                 activeItemId={hoveredItemId}
                 focusedItemId={focusedItemId}
                 onHoverItem={setHoveredItemId}
                 onUpdateItem={handleUpdateItem}
+                onPromoteMissing={handlePromoteMissing}
+                onJumpToQuestion={handleJumpToQuestion}
               />
             ) : activeRightTab === 'brief' ? (
-              <BriefTab brief={brief} onUpdateItem={handleUpdateItem} />
+              <BriefTab
+                brief={brief}
+                sourceText={primarySource?.text ?? ''}
+                onUpdateItem={handleUpdateItem}
+              />
             ) : (
-              <QuestionsTab questions={brief.questions} onUpdateQuestion={handleUpdateQuestion} />
+              <QuestionsTab
+                questions={brief.questions}
+                focusedDimension={focusedDimension}
+                onUpdateQuestion={handleUpdateQuestion}
+              />
             )}
           </div>
         </div>

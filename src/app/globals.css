@@ -3,17 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --bg-paper: #faf7f2;
+  --bg-paper: #f6f6f3;
   --bg-sheet: #ffffff;
-  --ink: #181715;
-  --ink-2: #5c574f;
-  --rule: #e4dfd5;
-  --confirmed-ink: #1f6043;
-  --confirmed-tint: #e2f1e6;
-  --unclear-ink: #7d5100;
-  --unclear-tint: #fbf0cf;
-  --missing-ink: #993224;
-  --missing-tint: #fbe4e0;
+  --ink: #111110;
+  --ink-2: #4a4a46;
+  --rule: #dcdcd6;
+  --confirmed-ink: #14532d;
+  --confirmed-tint: #dcfce7;
+  --unclear-ink: #854d0e;
+  --unclear-tint: #fef3c7;
+  --missing-ink: #991b1b;
+  --missing-tint: #fee2e2;
 }
 
 html,
@@ -31,4 +31,14 @@ body {
 mark {
   border-radius: 2px;
   padding: 0 2px;
+}
+
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
 }
