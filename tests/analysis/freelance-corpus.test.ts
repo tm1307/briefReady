@@ -372,7 +372,7 @@ const FREELANCE_CORPUS: readonly FreelanceScenario[] = [
     text: 'Build an online store for handmade candles. Guests check out directly, no login required, skip blog and without search filters. UPI payments only. Budget ₹30k.',
     confirmed: ['Online store', 'Guests check out', 'UPI', '₹30k'],
     absentConfirmed: ['Login', 'Blog', 'Search'],
-    exclusions: ['Blog', 'Login', 'Search'],
+    exclusions: ['no login', 'skip blog', 'without search filters'],
   },
   {
     id: 'f51',

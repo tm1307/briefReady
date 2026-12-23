@@ -11,6 +11,22 @@ export interface ScopeRisk {
   advice: string;
 }
 
+function extractNegatedClauseQuote(
+  sourceText: string,
+  matchStart: number,
+  matchEnd: number,
+): string {
+  const windowStart = Math.max(0, matchStart - 48);
+  const rawPrefix = sourceText.slice(windowStart, matchStart);
+  const clausePrefix = rawPrefix.split(/[.!?;,\r\n]/).pop() ?? rawPrefix;
+  const negMatch =
+    /\b(?:no|not|without|skip|remove|exclude|never|don't\s+need|do\s+not\s+need|don't\s+want|do\s+not\s+want|no\s+need\s+for)\b[\s\S]*$/i.exec(
+      clausePrefix,
+    );
+  const start = negMatch ? matchStart - (clausePrefix.length - negMatch.index) : matchStart;
+  return sourceText.slice(start, matchEnd).trim();
+}
+
 export function extractExplicitExclusions(sourceText: string): string[] {
   const exclusions: string[] = [];
   const seen = new Set<string>();
@@ -25,11 +41,12 @@ export function extractExplicitExclusions(sourceText: string): string[] {
     while (match !== null) {
       if (isNegatedAt(sourceText, match.index) && !seen.has(pattern.canonical)) {
         seen.add(pattern.canonical);
-        exclusions.push(
-          `${pattern.label} excluded ("${sourceText
-            .slice(Math.max(0, match.index - 12), match.index + match[0].length)
-            .trim()}")`,
+        const quote = extractNegatedClauseQuote(
+          sourceText,
+          match.index,
+          match.index + match[0].length,
         );
+        exclusions.push(`${pattern.label} excluded ("${quote}")`);
       }
       match = regex.exec(sourceText);
     }
