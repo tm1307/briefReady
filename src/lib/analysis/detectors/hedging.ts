@@ -66,7 +66,16 @@ export function detectHedging(text: string, segments: Segment[]): Candidate[] {
     const lower = quoteText.toLowerCase();
     const left = (match[1] ?? '').toLowerCase();
     const right = (match[2] ?? '').toLowerCase();
-    const skipShortStop = left === 'a' || left === 'the' || right === 'so' || right === 'not';
+    const skipShortStop =
+      left === 'a' ||
+      left === 'the' ||
+      right === 'so' ||
+      right === 'not' ||
+      right === 'definitely' ||
+      right === 'probably' ||
+      right === 'hopefully' ||
+      right === 'later' ||
+      right === 'more';
     if (!skipShortStop && !IGNORED_OR_PAIRS.has(lower) && !overlaps(usedRanges, start, end)) {
       usedRanges.push({ start, end });
       const context = findSegmentContext(segments, start, end, text);

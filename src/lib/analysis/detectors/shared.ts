@@ -22,9 +22,9 @@ export function overlaps(
 }
 
 export function isNegatedAt(text: string, start: number): boolean {
-  const before = text.slice(Math.max(0, start - 36), start);
+  const before = text.slice(Math.max(0, start - 48), start);
   const clauseTail = before.split(/[.!?;,\r\n]/).pop() ?? '';
-  return /\b(?:no|not|without|skip|remove|exclude|never|don't\s+need|do\s+not\s+need|no\s+need\s+for)\s+(?:a\s+|an\s+|the\s+|any\s+)?$/i.test(
+  return /\b(?:no|not(?!\s+sure\b)|without|skip|remove|exclude|never|don't\s+need|do\s+not\s+need|don't\s+want|do\s+not\s+want|no\s+need\s+for)\s+(?!sure\b|rush\b)(?:(?:a|an|the|any|[a-z0-9-]+)\s+){0,2}$/i.test(
     clauseTail,
   );
 }

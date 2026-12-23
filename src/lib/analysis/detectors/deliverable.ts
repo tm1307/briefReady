@@ -1,7 +1,7 @@
 import { DETECTOR_ID, DIMENSION, ITEM_CATEGORY, ITEM_STATUS } from '../constants';
 import { DELIVERABLE_PATTERNS } from '../data/deliverables';
 import type { Candidate, Segment } from '../types';
-import { buildPhraseRegex, overlaps } from './shared';
+import { buildPhraseRegex, isNegatedAt, overlaps } from './shared';
 
 const SORTED_PATTERNS = [...DELIVERABLE_PATTERNS].sort((a, b) => b.phrase.length - a.phrase.length);
 
@@ -15,7 +15,7 @@ export function detectDeliverables(text: string, _segments: Segment[]): Candidat
     while (match !== null) {
       const start = match.index;
       const end = start + match[0].length;
-      if (!overlaps(usedRanges, start, end)) {
+      if (!overlaps(usedRanges, start, end) && !isNegatedAt(text, start)) {
         usedRanges.push({ start, end });
         candidates.push({
           detectorId: DETECTOR_ID.DELIVERABLE,

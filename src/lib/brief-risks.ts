@@ -1,4 +1,5 @@
 import { DIMENSION, ITEM_STATUS } from '@/lib/analysis/constants';
+import { DELIVERABLE_PATTERNS } from '@/lib/analysis/data/deliverables';
 import { FEATURE_PATTERNS } from '@/lib/analysis/data/features';
 import { buildPhraseRegex, isNegatedAt } from '@/lib/analysis/detectors/shared';
 import type { HydratedItem } from './brief-view';
@@ -13,9 +14,12 @@ export interface ScopeRisk {
 export function extractExplicitExclusions(sourceText: string): string[] {
   const exclusions: string[] = [];
   const seen = new Set<string>();
-  const sorted = [...FEATURE_PATTERNS].sort((a, b) => b.phrase.length - a.phrase.length);
+  const sortedFeatures = [...FEATURE_PATTERNS].sort((a, b) => b.phrase.length - a.phrase.length);
+  const sortedDeliverables = [...DELIVERABLE_PATTERNS].sort(
+    (a, b) => b.phrase.length - a.phrase.length,
+  );
 
-  for (const pattern of sorted) {
+  for (const pattern of [...sortedFeatures, ...sortedDeliverables]) {
     const regex = buildPhraseRegex(pattern.phrase);
     let match = regex.exec(sourceText);
     while (match !== null) {

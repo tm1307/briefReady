@@ -8,7 +8,7 @@ const SUFFIX_CURRENCY_REGEX =
   /\b(\d+(?:,\d{2,3})*(?:\.\d+)?)\s*(k|lakh|lakhs|cr|crore|m)?\s*(?:inr|usd|eur|gbp|rupees|dollars|euros|pounds)\b/gi;
 const INDIAN_MAGNITUDE_REGEX = /\b(\d+(?:,\d{2,3})*(?:\.\d+)?)\s*(lakh|lakhs|crore|cr)\b/gi;
 const BUDGET_KEYWORD_REGEX =
-  /\bbudget\s+(?:is|of|around|under|about|up\s+to)?\s*(\d+(?:,\d{2,3})*(?:\.\d+)?)(?:\s*(k|lakh|lakhs))?\b/gi;
+  /\bbudget\s+(?:(?:is|of|around|under|about|between|roughly|max|up\s+to)\s+)*(\d+(?:,\d{2,3})*(?:\.\d+)?)(?:\s*(k|lakh|lakhs))?\b/gi;
 
 function computeAmount(rawNumber: string, suffix?: string): number {
   const base = Number.parseFloat(rawNumber.replace(/,/g, ''));

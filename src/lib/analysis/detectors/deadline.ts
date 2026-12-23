@@ -37,12 +37,12 @@ const DEADLINE_PATTERNS: ReadonlyArray<{ regex: RegExp; kind: 'date' | 'relative
   },
   {
     regex:
-      /\b(?:within|in|by)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|days|week|weeks|month|months)\b/gi,
+      /\b(?:within|in|by)\s+(?:a|an|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|days|week|weeks|month|months)\b/gi,
     kind: 'relative',
   },
   {
     regex:
-      /\b(?:by\s+tomorrow|end\s+of\s+(?:the\s+)?(?:day|week|month|year)|next\s+(?:week|month)|this\s+weekend)\b/gi,
+      /\b(?:by\s+tomorrow|end\s+of\s+(?:the\s+)?(?:day|week|month|year)|next\s+(?:week|month(?:\s+end)?)|this\s+weekend)\b/gi,
     kind: 'relative',
   },
 ];

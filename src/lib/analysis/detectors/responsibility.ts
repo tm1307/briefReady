@@ -6,13 +6,19 @@ import { escapeRegExp, overlaps } from './shared';
 const ASSET_KEYS = Object.keys(ASSET_DIMENSION_MAP).sort((a, b) => b.length - a.length);
 const ASSET_ALT = ASSET_KEYS.map(escapeRegExp).join('|');
 
-const CLIENT_ACTORS = '(?:i|we|our\\s+team|the\\s+client|client|founder|owner)';
+const CLIENT_ACTORS =
+  '(?:i|we|our\\s+(?:team|marketing\\s+team|designer|printer)|my\\s+(?:partner|co-?founder|designer)|the\\s+client|client|founder|owner)';
 const PROVIDER_ACTORS = '(?:you|your\\s+team|agency|developer|designer|vendor)';
 const VERBS =
   "(?:\\s*(?:'ll|\\s+(?:will|can|shall))?\\s*(?:send|provide|supply|share|deliver|handle|manage|take\\s+care\\s+of|own|do|set\\s+up|setup|deploy|host|write|give|approve|review))";
 
-const RESPONSIBILITY_REGEX = new RegExp(
+const DIRECT_RESPONSIBILITY_REGEX = new RegExp(
   `\\b(${CLIENT_ACTORS}|${PROVIDER_ACTORS})${VERBS}\\s+(?:the\\s+|all\\s+|our\\s+)?(${ASSET_ALT})\\b`,
+  'gi',
+);
+
+const MODIFIED_RESPONSIBILITY_REGEX = new RegExp(
+  `\\b(${CLIENT_ACTORS}|${PROVIDER_ACTORS})${VERBS}\\s+(?:the\\s+|all\\s+|our\\s+)?(?:(?:[a-z0-9&-]+)\\s+){1,2}(${ASSET_ALT})\\b`,
   'gi',
 );
 
@@ -42,39 +48,41 @@ export function detectResponsibilities(text: string, _segments: Segment[]): Cand
   const candidates: Candidate[] = [];
   const usedRanges: Array<{ start: number; end: number }> = [];
 
-  const mainRegex = new RegExp(RESPONSIBILITY_REGEX.source, 'gi');
-  let match = mainRegex.exec(text);
-  while (match !== null) {
-    const start = match.index;
-    const end = start + match[0].length;
-    const actor = match[1] ?? '';
-    const rawAsset = match[2] ?? '';
-    if (!overlaps(usedRanges, start, end)) {
-      usedRanges.push({ start, end });
-      const owner = classifyOwner(actor);
-      const resolved = resolveAsset(rawAsset);
-      const ownerLabel = owner === 'client' ? 'Client' : 'Provider';
-      candidates.push({
-        detectorId: DETECTOR_ID.RESPONSIBILITY,
-        category: ITEM_CATEGORY.RESPONSIBILITY,
-        status: ITEM_STATUS.CONFIRMED,
-        dimension: resolved.dimension,
-        label: `${ownerLabel} handles ${resolved.asset}`,
-        quoteStart: start,
-        quoteEnd: end,
-        quoteText: text.slice(start, end),
-        normalised: { owner, asset: resolved.asset },
-      });
+  for (const baseRegex of [DIRECT_RESPONSIBILITY_REGEX, MODIFIED_RESPONSIBILITY_REGEX]) {
+    const mainRegex = new RegExp(baseRegex.source, 'gi');
+    let match = mainRegex.exec(text);
+    while (match !== null) {
+      const start = match.index;
+      const end = start + match[0].length;
+      const actor = match[1] ?? '';
+      const rawAsset = match[2] ?? '';
+      if (!overlaps(usedRanges, start, end)) {
+        usedRanges.push({ start, end });
+        const owner = classifyOwner(actor);
+        const resolved = resolveAsset(rawAsset);
+        const ownerLabel = owner === 'client' ? 'Client' : 'Provider';
+        candidates.push({
+          detectorId: DETECTOR_ID.RESPONSIBILITY,
+          category: ITEM_CATEGORY.RESPONSIBILITY,
+          status: ITEM_STATUS.CONFIRMED,
+          dimension: resolved.dimension,
+          label: `${ownerLabel} handles ${resolved.asset}`,
+          quoteStart: start,
+          quoteEnd: end,
+          quoteText: text.slice(start, end),
+          normalised: { owner, asset: resolved.asset },
+        });
+      }
+      match = mainRegex.exec(text);
     }
-    match = mainRegex.exec(text);
   }
 
   const readyRegex = new RegExp(READY_REGEX.source, 'gi');
-  match = readyRegex.exec(text);
-  while (match !== null) {
-    const start = match.index;
-    const end = start + match[0].length;
-    const rawAsset = match[1] ?? '';
+  let readyMatch = readyRegex.exec(text);
+  while (readyMatch !== null) {
+    const start = readyMatch.index;
+    const end = start + readyMatch[0].length;
+    const rawAsset = readyMatch[1] ?? '';
     if (!overlaps(usedRanges, start, end)) {
       usedRanges.push({ start, end });
       const resolved = resolveAsset(rawAsset);
@@ -90,15 +98,15 @@ export function detectResponsibilities(text: string, _segments: Segment[]): Cand
         normalised: { owner: 'client', asset: resolved.asset },
       });
     }
-    match = readyRegex.exec(text);
+    readyMatch = readyRegex.exec(text);
   }
 
   const approvalRegex = new RegExp(APPROVAL_REGEX.source, 'gi');
-  match = approvalRegex.exec(text);
-  while (match !== null) {
-    const start = match.index;
-    const end = start + match[0].length;
-    const actor = (match[1] ?? '').trim();
+  let appMatch = approvalRegex.exec(text);
+  while (appMatch !== null) {
+    const start = appMatch.index;
+    const end = start + appMatch[0].length;
+    const actor = (appMatch[1] ?? '').trim();
     if (actor && !overlaps(usedRanges, start, end)) {
       usedRanges.push({ start, end });
       const owner = classifyOwner(actor);
@@ -114,7 +122,7 @@ export function detectResponsibilities(text: string, _segments: Segment[]): Cand
         normalised: { owner, asset: 'approval', approver: actor },
       });
     }
-    match = approvalRegex.exec(text);
+    appMatch = approvalRegex.exec(text);
   }
 
   return candidates.sort((a, b) => a.quoteStart - b.quoteStart);
