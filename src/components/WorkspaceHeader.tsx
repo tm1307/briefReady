@@ -28,7 +28,7 @@ export function WorkspaceHeader({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   return (
-    <header className="border-b border-rule bg-paper">
+    <header className="border-b border-rule bg-sheet">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2.5">
@@ -77,8 +77,14 @@ export function WorkspaceHeader({
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
+            href="/accuracy"
+            className="rounded-sm border border-rule bg-paper px-3 py-1.5 text-[13px] text-ink-2 transition-colors duration-120 hover:border-ink hover:text-ink"
+          >
+            Eval report
+          </Link>
+          <Link
             href="/"
-            className="rounded-sm border border-rule bg-sheet px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:border-ink"
+            className="rounded-sm border border-rule bg-paper px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:border-ink"
           >
             New request
           </Link>
@@ -107,7 +113,7 @@ export function WorkspaceHeader({
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="rounded-sm border border-rule bg-sheet px-3 py-1.5 text-[13px] text-missing-ink transition-colors duration-120 hover:border-missing-ink"
+              className="rounded-sm border border-rule bg-paper px-3 py-1.5 text-[13px] text-missing-ink transition-colors duration-120 hover:border-missing-ink"
             >
               Delete this draft
             </button>

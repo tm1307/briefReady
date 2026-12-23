@@ -7,7 +7,7 @@ import { ITEM_STATUS } from '@/lib/analysis/constants';
 export default function HomePage() {
   return (
     <>
-      <header className="border-b border-rule bg-paper">
+      <header className="border-b border-rule bg-sheet">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <BrandMark />
@@ -20,7 +20,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/accuracy"
-            className="rounded-sm border border-rule bg-sheet px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:border-ink"
+            className="rounded-sm border border-rule bg-paper px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-120 hover:border-ink"
           >
             Eval report
           </Link>
@@ -69,13 +69,6 @@ export default function HomePage() {
           <HomeForm />
         </div>
       </main>
-
-      <footer className="border-t border-rule bg-paper">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-ink-2 sm:px-6">
-          <span>Rules + span verifier · zero invented requirements</span>
-          <span>No sign-in required · Drafts can be deleted anytime</span>
-        </div>
-      </footer>
     </>
   );
 }

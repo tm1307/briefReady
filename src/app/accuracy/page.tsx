@@ -12,7 +12,7 @@ export default function AccuracyPage() {
 
   return (
     <>
-      <header className="border-b border-rule bg-paper">
+      <header className="border-b border-rule bg-sheet">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <BrandMark />

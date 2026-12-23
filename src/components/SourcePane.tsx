@@ -8,6 +8,7 @@ import { buildSourceSlices, resolveNodeSourceOffset } from './source-slices';
 interface SourcePaneProps {
   source: HydratedSource;
   items: readonly HydratedItem[];
+  missingItems: readonly HydratedItem[];
   itemNumberMap: ReadonlyMap<string, number>;
   activeItemId: string | null;
   onHoverItem: (itemId: string | null) => void;
@@ -19,16 +20,28 @@ interface SourcePaneProps {
     quoteText: string;
     label: string;
   }) => Promise<boolean>;
+  onPromoteMissing: (
+    itemId: string,
+    payload: {
+      sourceId: string;
+      quoteStart: number;
+      quoteEnd: number;
+      quoteText: string;
+      label: string;
+    },
+  ) => Promise<boolean>;
 }
 
 export function SourcePane({
   source,
   items,
+  missingItems,
   itemNumberMap,
   activeItemId,
   onHoverItem,
   onSelectItem,
   onAddSelection,
+  onPromoteMissing,
 }: SourcePaneProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const markRefs = useRef<Map<string, HTMLElement>>(new Map());
@@ -37,6 +50,7 @@ export function SourcePane({
     end: number;
     quoteText: string;
   } | null>(null);
+  const [targetId, setTargetId] = useState<string>('new');
   const [customLabel, setCustomLabel] = useState('');
   const [adding, setAdding] = useState(false);
 
@@ -76,22 +90,39 @@ export function SourcePane({
     if (!quoteText.trim()) return;
 
     setSelection({ start, end, quoteText });
+    setTargetId('new');
     setCustomLabel(quoteText);
   }
 
-  async function handleAddRequirement() {
+  function handleTargetChange(nextTarget: string) {
+    setTargetId(nextTarget);
+    if (!selection) return;
+    if (nextTarget === 'new') {
+      setCustomLabel(selection.quoteText);
+    } else {
+      const slot = missingItems.find((m) => m.id === nextTarget);
+      setCustomLabel(slot ? `${slot.label}: ${selection.quoteText}` : selection.quoteText);
+    }
+  }
+
+  async function handleSaveSelection() {
     if (!selection || !customLabel.trim() || adding) return;
     setAdding(true);
-    const ok = await onAddSelection({
+    const payload = {
       sourceId: source.id,
       quoteStart: selection.start,
       quoteEnd: selection.end,
       quoteText: selection.quoteText,
       label: customLabel.trim(),
-    });
+    };
+    const ok =
+      targetId === 'new'
+        ? await onAddSelection(payload)
+        : await onPromoteMissing(targetId, payload);
     setAdding(false);
     if (ok) {
       setSelection(null);
+      setTargetId('new');
       setCustomLabel('');
       window.getSelection()?.removeAllRanges();
     }
@@ -100,7 +131,7 @@ export function SourcePane({
   return (
     <section aria-labelledby="source-heading" className="space-y-3">
       <div className="border border-rule bg-sheet">
-        <div className="flex items-center justify-between gap-2 border-b border-rule bg-paper px-4 py-2.5">
+        <div className="flex items-center justify-between gap-2 border-b border-rule px-4 py-2.5">
           <h2
             id="source-heading"
             className="text-[13px] font-semibold uppercase tracking-wide text-ink-2"
@@ -171,14 +202,14 @@ export function SourcePane({
         </div>
 
         <div className="border-t border-rule bg-paper px-4 py-2 text-[13px] text-ink-2">
-          Highlight any phrase above to add it as a confirmed requirement.
+          Highlight any phrase above to add a requirement or resolve a missing decision.
         </div>
       </div>
 
       {selection ? (
-        <div className="space-y-2.5 border border-ink bg-sheet p-4">
+        <div className="space-y-3 border border-ink bg-sheet p-4">
           <div className="flex items-center justify-between gap-2 text-[13px]">
-            <span className="font-semibold text-ink">Add selected span as requirement</span>
+            <span className="font-semibold text-ink">Attach selected span</span>
             <span className="font-mono text-ink-2">
               {selection.start}–{selection.end}
             </span>
@@ -186,6 +217,31 @@ export function SourcePane({
           <p className="border-l-2 border-confirmed-ink pl-3 font-serif text-[15px] italic text-ink-2">
             “{selection.quoteText}”
           </p>
+
+          {missingItems.length > 0 ? (
+            <div className="space-y-1">
+              <label
+                htmlFor="selection-target-select"
+                className="text-[12px] font-medium text-ink-2"
+              >
+                Action
+              </label>
+              <select
+                id="selection-target-select"
+                value={targetId}
+                onChange={(e) => handleTargetChange(e.target.value)}
+                className="w-full rounded-sm border border-rule bg-paper px-2.5 py-1.5 text-[14px] text-ink"
+              >
+                <option value="new">Add as new confirmed requirement</option>
+                {missingItems.map((slot) => (
+                  <option key={slot.id} value={slot.id}>
+                    Resolve missing slot: {slot.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="selection-label-input" className="sr-only">
               Requirement label
@@ -198,7 +254,7 @@ export function SourcePane({
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
-                  void handleAddRequirement();
+                  void handleSaveSelection();
                 }
               }}
               className="min-w-[180px] flex-1 rounded-sm border border-rule bg-paper px-2.5 py-1.5 text-[14px] text-ink"
@@ -206,10 +262,14 @@ export function SourcePane({
             <button
               type="button"
               disabled={adding || !customLabel.trim()}
-              onClick={() => void handleAddRequirement()}
+              onClick={() => void handleSaveSelection()}
               className="rounded-sm border border-ink bg-ink px-3.5 py-1.5 text-[13px] font-medium text-sheet transition-colors duration-120 hover:bg-ink-2 disabled:opacity-50"
             >
-              {adding ? 'Adding…' : 'Add as requirement'}
+              {adding
+                ? 'Saving…'
+                : targetId === 'new'
+                  ? 'Add as requirement'
+                  : 'Resolve missing slot'}
             </button>
             <button
               type="button"

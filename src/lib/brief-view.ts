@@ -11,7 +11,12 @@ import {
 import { verifyCandidates } from '@/lib/analysis/verify';
 import type { BriefEntry, ChecklistItem } from '@/lib/analysis/types';
 
-export { formatBriefMarkdown, formatChecklistText, formatQuestionsMessage } from './brief-format';
+export {
+  formatBriefMarkdown,
+  formatChecklistText,
+  formatClientBridgeReply,
+  formatQuestionsMessage,
+} from './brief-format';
 
 export interface HydratedSource {
   id: string;

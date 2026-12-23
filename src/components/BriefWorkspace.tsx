@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ITEM_STATUS, type ItemStatus } from '@/lib/analysis/constants';
 import type { HydratedBrief } from '@/lib/brief-view';
+import { removeRecentDraft, saveRecentDraft } from '@/lib/recent-drafts';
 import { BriefTab } from './BriefTab';
 import { QuestionsTab } from './QuestionsTab';
 import { ReviewTab } from './ReviewTab';
@@ -34,6 +34,12 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
 
   const primarySource = brief.sources[0];
 
+  useEffect(() => {
+    if (primarySource?.text) {
+      saveRecentDraft(brief.slug, primarySource.text);
+    }
+  }, [brief.slug, primarySource?.text]);
+
   const counts = useMemo(() => {
     const active = brief.items.filter((i) => !i.dismissed);
     return {
@@ -42,6 +48,11 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
       missing: active.filter((i) => i.status === ITEM_STATUS.MISSING).length,
     };
   }, [brief.items]);
+
+  const missingItems = useMemo(
+    () => brief.items.filter((i) => !i.dismissed && i.status === ITEM_STATUS.MISSING),
+    [brief.items],
+  );
 
   const itemNumberMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -120,6 +131,22 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
     return mutateBrief(`/api/briefs/${brief.slug}/items`, 'POST', payload);
   }
 
+  async function handlePromoteMissing(
+    itemId: string,
+    payload: {
+      sourceId: string;
+      quoteStart: number;
+      quoteEnd: number;
+      quoteText: string;
+      label: string;
+    },
+  ): Promise<boolean> {
+    return mutateBrief(`/api/briefs/${brief.slug}/items/${itemId}`, 'PATCH', {
+      status: ITEM_STATUS.CONFIRMED,
+      ...payload,
+    });
+  }
+
   async function handleUpdateQuestion(
     questionId: string,
     patch: { text?: string; asked?: boolean },
@@ -143,6 +170,7 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
         setDeleting(false);
         return;
       }
+      removeRecentDraft(brief.slug);
       router.push('/');
     } catch {
       setErrorBanner({
@@ -234,11 +262,13 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
               <SourcePane
                 source={primarySource}
                 items={brief.items}
+                missingItems={missingItems}
                 itemNumberMap={itemNumberMap}
                 activeItemId={hoveredItemId}
                 onHoverItem={setHoveredItemId}
                 onSelectItem={handleSelectFromSource}
                 onAddSelection={handleAddSelection}
+                onPromoteMissing={handlePromoteMissing}
               />
             ) : null}
           </div>
@@ -296,17 +326,6 @@ export function BriefWorkspace({ initialBrief }: BriefWorkspaceProps) {
           </div>
         </div>
       </main>
-
-      <footer className="border-t border-rule bg-paper">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-2 px-4 py-4 text-[13px] text-ink-2 sm:px-6">
-          <Link
-            href="/accuracy"
-            className="underline decoration-rule underline-offset-4 hover:text-ink"
-          >
-            Eval report
-          </Link>
-        </div>
-      </footer>
     </>
   );
 }

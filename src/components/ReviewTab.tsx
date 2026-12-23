@@ -18,6 +18,8 @@ interface ReviewTabProps {
   ) => Promise<void>;
 }
 
+type StatusFilter = 'all' | ItemStatus;
+
 export function ReviewTab({
   items,
   itemNumberMap,
@@ -28,9 +30,13 @@ export function ReviewTab({
 }: ReviewTabProps) {
   const rowRefs = useRef<Map<string, HTMLLIElement>>(new Map());
   const [showDismissed, setShowDismissed] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (!focusedItemId) return;
+    setStatusFilter('all');
+    setSearchQuery('');
     const el = rowRefs.current.get(focusedItemId);
     if (!el) return;
     const prefersReduced =
@@ -47,47 +53,109 @@ export function ReviewTab({
   const activeItems = items.filter((i) => !i.dismissed);
   const dismissedItems = items.filter((i) => i.dismissed);
 
-  const confirmed = activeItems.filter((i) => i.status === ITEM_STATUS.CONFIRMED);
-  const unclear = activeItems.filter((i) => i.status === ITEM_STATUS.UNCLEAR);
-  const missing = activeItems.filter((i) => i.status === ITEM_STATUS.MISSING);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredItems = activeItems.filter((item) => {
+    if (!normalizedQuery) return true;
+    return (
+      item.label.toLowerCase().includes(normalizedQuery) ||
+      item.dimension.toLowerCase().includes(normalizedQuery) ||
+      (item.quoteText?.toLowerCase().includes(normalizedQuery) ?? false)
+    );
+  });
+
+  const confirmed = filteredItems.filter((i) => i.status === ITEM_STATUS.CONFIRMED);
+  const unclear = filteredItems.filter((i) => i.status === ITEM_STATUS.UNCLEAR);
+  const missing = filteredItems.filter((i) => i.status === ITEM_STATUS.MISSING);
+
+  const rawCounts = {
+    all: activeItems.length,
+    confirmed: activeItems.filter((i) => i.status === ITEM_STATUS.CONFIRMED).length,
+    unclear: activeItems.filter((i) => i.status === ITEM_STATUS.UNCLEAR).length,
+    missing: activeItems.filter((i) => i.status === ITEM_STATUS.MISSING).length,
+  };
 
   const renderGroup = (
     status: ItemStatus,
     title: string,
     groupItems: readonly HydratedItem[],
     emptyText: string,
-  ) => (
-    <section className="border border-rule bg-sheet">
-      <div className="flex items-center justify-between border-b border-rule bg-paper px-4 py-2.5">
-        <div className="flex items-center gap-2.5">
-          <StatusGlyph status={status} />
-          <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink">{title}</h3>
+  ) => {
+    if (statusFilter !== 'all' && statusFilter !== status) return null;
+    return (
+      <section className="border border-rule bg-sheet">
+        <div className="flex items-center justify-between border-b border-rule px-4 py-2.5">
+          <div className="flex items-center gap-2.5">
+            <StatusGlyph status={status} />
+            <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink">{title}</h3>
+          </div>
+          <span className="text-[13px] tabular-nums text-ink-2">{groupItems.length}</span>
         </div>
-        <span className="text-[13px] tabular-nums text-ink-2">{groupItems.length}</span>
-      </div>
-      {groupItems.length === 0 ? (
-        <p className="px-4 py-3 text-[14px] text-ink-2">{emptyText}</p>
-      ) : (
-        <ul className="divide-y divide-rule">
-          {groupItems.map((item) => (
-            <ReviewItemRow
-              key={item.id}
-              item={item}
-              number={itemNumberMap.get(item.id)}
-              isActive={activeItemId === item.id || focusedItemId === item.id}
-              registerRowRef={registerRowRef}
-              onHoverItem={onHoverItem}
-              onUpdateItem={onUpdateItem}
-            />
-          ))}
-        </ul>
-      )}
-    </section>
-  );
+        {groupItems.length === 0 ? (
+          <p className="px-4 py-3 text-[14px] text-ink-2">{emptyText}</p>
+        ) : (
+          <ul className="divide-y divide-rule">
+            {groupItems.map((item) => (
+              <ReviewItemRow
+                key={item.id}
+                item={item}
+                number={itemNumberMap.get(item.id)}
+                isActive={activeItemId === item.id || focusedItemId === item.id}
+                registerRowRef={registerRowRef}
+                onHoverItem={onHoverItem}
+                onUpdateItem={onUpdateItem}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+    );
+  };
 
   return (
-    <div className="space-y-5">
-      {confirmed.length === 0 && unclear.length === 0 ? (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-rule bg-sheet p-2.5">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Filter by status"
+        >
+          {(
+            [
+              { id: 'all', label: `All (${rawCounts.all})` },
+              { id: ITEM_STATUS.CONFIRMED, label: `Confirmed (${rawCounts.confirmed})` },
+              { id: ITEM_STATUS.UNCLEAR, label: `Unclear (${rawCounts.unclear})` },
+              { id: ITEM_STATUS.MISSING, label: `Missing (${rawCounts.missing})` },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setStatusFilter(opt.id)}
+              className={`rounded-sm border px-2.5 py-1 text-[13px] tabular-nums transition-colors duration-120 ${
+                statusFilter === opt.id
+                  ? 'border-ink bg-ink font-medium text-sheet'
+                  : 'border-rule bg-paper text-ink-2 hover:border-ink hover:text-ink'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        <label htmlFor="review-filter-input" className="sr-only">
+          Filter findings
+        </label>
+        <input
+          id="review-filter-input"
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Filter findings…"
+          className="w-full rounded-sm border border-rule bg-paper px-2.5 py-1 text-[13px] text-ink placeholder:text-ink-2 sm:w-48"
+        />
+      </div>
+
+      {rawCounts.confirmed === 0 && rawCounts.unclear === 0 ? (
         <div className="border border-rule bg-sheet p-4 text-[14px] text-ink-2">
           Nothing specific was detected in this message. Review the missing decisions below or
           highlight text in the request to add a requirement.
@@ -98,19 +166,21 @@ export function ReviewTab({
         ITEM_STATUS.CONFIRMED,
         'Said by the client',
         confirmed,
-        'No confirmed requirements detected yet.',
+        normalizedQuery
+          ? 'No matching confirmed items.'
+          : 'No confirmed requirements detected yet.',
       )}
       {renderGroup(
         ITEM_STATUS.UNCLEAR,
         'Said, but open to more than one reading',
         unclear,
-        'No ambiguous wording flagged.',
+        normalizedQuery ? 'No matching unclear items.' : 'No ambiguous wording flagged.',
       )}
       {renderGroup(
         ITEM_STATUS.MISSING,
         'Not in the request',
         missing,
-        'All standard decision slots have confirmed items.',
+        normalizedQuery ? 'No matching missing slots.' : 'All standard decision slots are covered.',
       )}
 
       {dismissedItems.length > 0 ? (

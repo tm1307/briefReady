@@ -40,6 +40,7 @@ import { POST as createBrief } from '@/app/api/briefs/route';
 import { DELETE as deleteBrief, GET as getBrief } from '@/app/api/briefs/[slug]/route';
 import { PATCH as patchItem } from '@/app/api/briefs/[slug]/items/[id]/route';
 import { GET as health } from '@/app/api/health/route';
+import { formatClientBridgeReply } from '@/lib/brief-format';
 import { DomainRuleError } from '@/lib/db/queries';
 
 describe('API handlers', () => {
@@ -138,5 +139,56 @@ describe('API handlers', () => {
     });
     expect(deleteRes.status).toBe(200);
     expect(await deleteRes.json()).toEqual({ deleted: true });
+  });
+
+  it('formatClientBridgeReply includes confirmed items and open questions only', () => {
+    const reply = formatClientBridgeReply({
+      id: 'b1',
+      slug: 'slug',
+      createdAt: '2026-12-23T00:00:00.000Z',
+      updatedAt: '2026-12-23T00:00:00.000Z',
+      versionCount: 1,
+      sources: [],
+      items: [],
+      questions: [
+        {
+          id: 'q1',
+          itemId: null,
+          dimension: 'timeline',
+          priority: 1,
+          text: 'What is the target date?',
+          asked: false,
+        },
+        {
+          id: 'q2',
+          itemId: null,
+          dimension: 'budget',
+          priority: 2,
+          text: 'Already asked?',
+          asked: true,
+        },
+      ],
+      compiled: {
+        deliverables: [
+          {
+            text: 'Website',
+            quoteText: 'website',
+            quoteStart: 0,
+            quoteEnd: 7,
+            status: 'confirmed',
+            dimension: 'deliverable',
+          },
+        ],
+        requirements: [],
+        constraints: [],
+        responsibilities: [],
+        toBeConfirmed: [],
+        checklist: [],
+      },
+    });
+    expect(reply).toContain('Website ("website")');
+    expect(reply).toContain('What is the target date?');
+    expect(reply).not.toContain('Already asked?');
+    expect(reply).toContain('To be confirmed');
   });
 });

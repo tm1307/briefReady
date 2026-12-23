@@ -1,15 +1,27 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { EXAMPLE_REQUESTS } from '@/content/examples';
 import { MAX_REQUEST_CHARS } from '@/lib/analysis/constants';
+import {
+  readRecentDrafts,
+  removeRecentDraft,
+  saveRecentDraft,
+  type RecentDraft,
+} from '@/lib/recent-drafts';
 
 export function HomeForm() {
   const router = useRouter();
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [recentDrafts, setRecentDrafts] = useState<RecentDraft[]>([]);
+
+  useEffect(() => {
+    setRecentDrafts(readRecentDrafts());
+  }, []);
 
   const charCount = text.length;
   const trimmedEmpty = text.trim().length === 0;
@@ -42,6 +54,7 @@ export function HomeForm() {
         return;
       }
 
+      saveRecentDraft(payload.brief.slug, rawText);
       router.push(`/b/${payload.brief.slug}`);
     } catch {
       setErrorMessage('Network error while saving the draft. Your text is still here — retry.');
@@ -67,10 +80,15 @@ export function HomeForm() {
     void submitText(exampleText);
   }
 
+  function handleDismissRecent(slug: string) {
+    removeRecentDraft(slug);
+    setRecentDrafts(readRecentDrafts());
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-7">
       <div className="border border-rule bg-sheet">
-        <div className="flex items-center justify-between border-b border-rule bg-paper px-4 py-2.5 sm:px-5">
+        <div className="flex items-center justify-between border-b border-rule px-4 py-2.5 sm:px-5">
           <div className="flex items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-ink" aria-hidden="true" />
             <label
@@ -125,7 +143,7 @@ export function HomeForm() {
             {tooLong
               ? `Shorten the request by ${charCount - MAX_REQUEST_CHARS} characters to continue.`
               : trimmedEmpty
-                ? 'Paste a WhatsApp, email, or brief message — or run an example below.'
+                ? 'Supports raw WhatsApp exports, emails, and multi-line briefs.'
                 : 'Press Ctrl/Cmd + Enter to review'}
           </span>
 
@@ -187,6 +205,44 @@ export function HomeForm() {
           ))}
         </div>
       </section>
+
+      {recentDrafts.length > 0 ? (
+        <section aria-labelledby="recent-drafts-heading" className="space-y-2.5">
+          <h2
+            id="recent-drafts-heading"
+            className="text-[13px] font-medium uppercase tracking-wide text-ink-2"
+          >
+            Recent drafts on this browser
+          </h2>
+          <ul className="divide-y divide-rule border border-rule bg-sheet">
+            {recentDrafts.map((draft) => (
+              <li key={draft.slug} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                <Link
+                  href={`/b/${draft.slug}`}
+                  className="min-w-0 flex-1 truncate font-serif text-[15px] text-ink hover:underline"
+                >
+                  “{draft.preview}”
+                </Link>
+                <div className="flex shrink-0 items-center gap-3 text-[13px]">
+                  <Link
+                    href={`/b/${draft.slug}`}
+                    className="font-medium text-confirmed-ink hover:underline"
+                  >
+                    Open →
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleDismissRecent(draft.slug)}
+                    className="text-ink-2 hover:text-ink"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </form>
   );
 }

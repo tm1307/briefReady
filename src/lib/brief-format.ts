@@ -50,3 +50,37 @@ export function formatQuestionsMessage(questions: readonly HydratedQuestion[]): 
   });
   return lines.join('\n');
 }
+
+export function formatClientBridgeReply(brief: HydratedBrief): string {
+  const { deliverables, requirements, constraints, responsibilities } = brief.compiled;
+  const confirmed = [...deliverables, ...requirements, ...constraints, ...responsibilities];
+  const openQuestions = brief.questions.filter((q) => !q.asked);
+  const questionsToSend = openQuestions.length > 0 ? openQuestions : brief.questions;
+
+  const lines: string[] = [
+    'Hi! Thanks for sharing the project details. To make sure we quote accurately and avoid surprises, here is what I have confirmed from your message:',
+    '',
+  ];
+
+  if (confirmed.length === 0) {
+    lines.push('- Scope and deliverables are currently open (nothing locked yet).');
+  } else {
+    for (const item of confirmed) {
+      const quote = item.quoteText ? ` ("${item.quoteText}")` : '';
+      lines.push(`- ${item.text}${quote}`);
+    }
+  }
+
+  if (questionsToSend.length > 0) {
+    lines.push('');
+    lines.push('Before I share a fixed estimate and timeline, could you confirm:');
+    questionsToSend.forEach((q, idx) => {
+      lines.push(`${idx + 1}. ${q.text}`);
+    });
+  }
+
+  lines.push('');
+  lines.push('Anything not listed as confirmed above stays "To be confirmed" until you sign off.');
+
+  return lines.join('\n');
+}
